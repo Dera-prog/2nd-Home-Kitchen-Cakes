@@ -93,6 +93,7 @@
               <a class="order-chip" href="#sec-small-chops" aria-current="false">Small chops</a>
               <a class="order-chip" href="#sec-cakes" aria-current="false">Cakes</a>
             </nav>
+            <p class="order-min micro">Minimum order: <strong>1 litre</strong>. Quantities are set in litres.</p>
 
             <section class="menu-section" id="sec-breakfast">
               <h2>Breakfast</h2>
@@ -440,7 +441,7 @@
 
             <section class="custom-request" id="sec-custom" aria-labelledby="customTitle">
               <h2 id="customTitle">Want something that isn't listed?</h2>
-              <p class="custom-sub">Tell us the dish and how many portions. It joins your order, and we confirm the details with you.</p>
+              <p class="custom-sub">Tell us the dish and how many litres. It joins your order, and we confirm the details with you.</p>
 
               <div class="custom-box">
                 <div class="field custom-field">
@@ -451,10 +452,10 @@
 
                 <div class="custom-controls">
                   <div class="custom-qty">
-                    <span class="custom-qty-label" id="customQtyLabel">Quantity</span>
+                    <span class="custom-qty-label" id="customQtyLabel">Quantity (litres)</span>
                     <div class="dish-stepper" role="group" aria-labelledby="customQtyLabel">
                       <button class="step-btn" type="button" id="customMinus" aria-label="Decrease quantity" disabled>−</button>
-                      <span class="step-count" id="customQty">1</span>
+                      <span class="step-count" id="customQty">1 L</span>
                       <button class="step-btn" type="button" id="customPlus" aria-label="Increase quantity">+</button>
                     </div>
                   </div>
@@ -472,9 +473,9 @@
           <aside class="order-panel" aria-label="Order summary">
             <div class="order-panel-inner">
               <h2>Your order</h2>
-              <p class="order-panel-count"><span id="orderCount">0</span> <span id="orderCountLabel">items selected</span></p>
+              <p class="order-panel-count"><span id="orderCount">0</span> <span id="orderCountLabel">litres selected</span></p>
               <ul class="order-panel-list" id="orderSummaryList"><li class="order-empty">No dishes selected yet.</li></ul>
-              <p class="micro">Total price is confirmed by the kitchen before payment.</p>
+              <p class="micro">Minimum order: 1 litre. Total price is confirmed by the kitchen before payment.</p>
               <button class="btn btn--solid btn--full" type="button" id="reviewOrderPanel" disabled>Review order</button>
             </div>
           </aside>
@@ -490,8 +491,8 @@
               <p class="eyebrow"><span class="rule"></span> Step 2 of 2</p>
               <h2>Review your order</h2>
               <ul class="review-items" id="reviewItems"></ul>
-              <p class="order-total"><span id="reviewCount">0</span> <span id="reviewCountLabel">items selected</span></p>
-              <p class="micro">Total price is confirmed by the kitchen before payment.</p>
+              <p class="order-total"><span id="reviewCount">0</span> <span id="reviewCountLabel">litres selected</span></p>
+              <p class="micro">Minimum order: 1 litre. Total price is confirmed by the kitchen before payment.</p>
             </div>
 
             <div class="review-details">
@@ -548,7 +549,7 @@
     </form>
 
     <div class="order-bar" id="orderBar">
-      <p class="order-bar-count"><span id="barCount">0</span> <span id="barLabel">items selected</span></p>
+      <p class="order-bar-count"><span id="barCount">0</span> <span id="barLabel">litres selected</span></p>
       <button class="btn btn--solid" type="button" id="reviewOrderBar" disabled>Review order</button>
     </div>
   </div>

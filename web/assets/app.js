@@ -170,6 +170,7 @@ const SUPABASE = {
     let customSeq = 0;
     let customQty = 1;
     const MAX_QTY = 99;
+    const MIN_LITRES = 1;
 
     const countEl = document.getElementById("orderCount");
     const countLabelEl = document.getElementById("orderCountLabel");
@@ -193,7 +194,7 @@ const SUPABASE = {
     const customListEl = document.getElementById("customList");
 
     const setCountLabel = (el, total) => {
-      if (el) el.textContent = total === 1 ? "item selected" : "items selected";
+      if (el) el.textContent = total === 1 ? "litre selected" : "litres selected";
     };
 
     const prettyDate = (iso) => {
@@ -219,7 +220,7 @@ const SUPABASE = {
 
     const setCustomQty = (qty) => {
       customQty = Math.max(1, Math.min(MAX_QTY, qty));
-      customQtyEl.textContent = String(customQty);
+      customQtyEl.textContent = customQty + " L";
       customMinus.disabled = customQty <= 1;
     };
 
@@ -239,7 +240,7 @@ const SUPABASE = {
 
         const qtyEl = document.createElement("span");
         qtyEl.className = "summary-qty";
-        qtyEl.textContent = entry.qty + " ×";
+        qtyEl.textContent = entry.qty + " L";
 
         const nameEl = document.createElement("span");
         nameEl.className = "custom-list-name";
@@ -294,7 +295,7 @@ const SUPABASE = {
         const li = document.createElement("li");
         const qtyEl = document.createElement("span");
         qtyEl.className = "summary-qty";
-        qtyEl.textContent = it.qty + " ×";
+        qtyEl.textContent = it.qty + " L";
         const nameEl = document.createElement("span");
         nameEl.textContent = it.name;
         li.append(qtyEl, document.createTextNode(" "), nameEl);
@@ -310,12 +311,12 @@ const SUPABASE = {
         const stepper = card.querySelector(".dish-stepper");
         stepper.hidden = qty === 0;
         if (qty > 0) {
-          card.querySelector(".step-count").textContent = qty;
+          card.querySelector(".step-count").textContent = qty + " L";
           stepper.querySelector('[data-step="-1"]').setAttribute(
             "aria-label",
             qty === 1
               ? "Remove " + card.dataset.name + " from your order"
-              : "Remove one " + card.dataset.name
+              : "Remove one litre of " + card.dataset.name
           );
         }
       });
@@ -336,7 +337,7 @@ const SUPABASE = {
       setCountLabel(reviewCountLabelEl, total);
 
       reviewButtons.forEach((btn) => {
-        btn.disabled = total === 0;
+        btn.disabled = total < MIN_LITRES;
       });
     };
 
@@ -414,7 +415,7 @@ const SUPABASE = {
     };
 
     const showReview = () => {
-      if (!totalItems()) return;
+      if (totalItems() < MIN_LITRES) return;
       stepMenu.hidden = true;
       stepReview.hidden = false;
       document.body.classList.add("order-reviewing");
@@ -471,8 +472,9 @@ const SUPABASE = {
       );
       if (!emailOk && !firstBad) firstBad = fields.email;
 
-      if (!totalItems()) {
-        statusEl.textContent = "Choose at least one dish for your order.";
+      if (totalItems() < MIN_LITRES) {
+        statusEl.textContent =
+          "The minimum order is " + MIN_LITRES + " litre. Please add at least " + MIN_LITRES + " litre.";
         statusEl.classList.remove("is-ok");
         showMenu();
         return false;
@@ -518,12 +520,12 @@ const SUPABASE = {
       if (order.date) lines.push("Date needed: " + prettyDate(order.date));
       if (order.time) lines.push("Preferred time: " + order.time);
       lines.push("", "Order:");
-      order.items.forEach((it) => lines.push("• " + it.qty + " × " + it.name));
+      order.items.forEach((it) => lines.push("• " + it.qty + " L — " + it.name));
       if (order.customs.length) {
         lines.push("", "CUSTOM REQUESTS");
-        order.customs.forEach((it) => lines.push("• " + it.qty + " × " + it.name));
+        order.customs.forEach((it) => lines.push("• " + it.qty + " L — " + it.name));
       }
-      lines.push("", "Total items: " + order.count);
+      lines.push("", "Total quantity: " + order.count + " litres");
       if (order.notes) lines.push("", "Notes: " + order.notes);
       lines.push("", "Please confirm availability, total price and delivery.");
       return lines.join("\n");
@@ -647,7 +649,7 @@ const SUPABASE = {
       const li = document.createElement("li");
       const qtyEl = document.createElement("span");
       qtyEl.className = "receipt-qty";
-      qtyEl.textContent = qtyNum + " ×";
+      qtyEl.textContent = qtyNum + " L";
       const nameEl = document.createElement("span");
       nameEl.textContent = String(name);
       li.append(qtyEl, nameEl);
@@ -663,7 +665,7 @@ const SUPABASE = {
         const li = document.createElement("li");
         const qtyEl = document.createElement("span");
         qtyEl.className = "receipt-qty";
-        qtyEl.textContent = qtyNum + " ×";
+        qtyEl.textContent = qtyNum + " L";
         const nameEl = document.createElement("span");
         nameEl.textContent = String(name);
         li.append(qtyEl, nameEl);

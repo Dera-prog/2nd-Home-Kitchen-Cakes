@@ -414,6 +414,8 @@ h1 em{font-style:italic;color:var(--wine);font-variation-settings:"SOFT" 100,"WO
 }
 .order-chip:hover{border-color:var(--gold)}
 .order-chip[aria-current="true"]{background:var(--burgundy);border-color:var(--burgundy);color:#FDF7EC}
+.order-min{margin:-.25rem 0 1rem;color:var(--wine)}
+.order-min strong{color:var(--burgundy);font-weight:700}
 
 .menu-section{scroll-margin-top:60px;margin:0 0 1.9rem}
 .menu-section h2{
