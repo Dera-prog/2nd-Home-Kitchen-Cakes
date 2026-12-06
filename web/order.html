@@ -77,7 +77,7 @@
       <p class="eyebrow eyebrow--light"><span class="rule"></span> Order online</p>
       <h1>Place your order.</h1>
       <p>Tap the dishes you want, set the quantities, then review your order before sending it to our kitchen on WhatsApp. We confirm availability, total price and delivery time before any payment.</p>
-      <div class="bulk-note bulk-note--dark"><strong>Bulk orders only</strong> — orders are accepted in larger quantities. Rice, soups and mains are ordered in litres; swallow, small chops and pastries in pieces; proteins in pieces or trays; cakes by shape, size and layers.</div>
+      <div class="bulk-note bulk-note--dark"><strong>Bulk orders only</strong> — orders are accepted in larger quantities. Rice, soups and mains are ordered in litres; swallow, small chops and pastries in pieces; proteins in pieces, litres or trays; cakes by shape, size and layers.</div>
       <p class="order-head-contact">Prefer to talk it through? <a href="tel:+2348025239338">+234 802 523 9338</a></p>
     </header>
 
@@ -93,11 +93,67 @@
               <a class="order-chip" href="#sec-small-chops" aria-current="false">Small chops</a>
               <a class="order-chip" href="#sec-cakes" aria-current="false">Cakes</a>
             </nav>
-            <p class="order-min micro"><strong>Minimums:</strong> 1 litre for rice, soups and mains; 1 piece for swallow, small chops and pastries; 10 pieces or 1 tray for proteins; 1 cake.</p>
+            <p class="order-min micro"><strong>Minimums</strong> — each dish shows its own unit and minimum under its name.</p>
 
             <section class="menu-section" id="sec-breakfast">
               <h2>Breakfast</h2>
               <div class="dish-grid">
+                <div class="dish-group">
+                  <div class="dish-group-head">
+                    <h3 class="dish-group-title">Nigerian breakfast</h3>
+                    <p class="dish-group-sub">Pap, akara, yam and egg sauce are ordered as separate parts, each with its own quantity.</p>
+                  </div>
+                  <div class="dish-grid">
+                    <article class="dish-card" data-name="Pap">
+                      <h3 class="dish-name">Pap</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add pap">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove pap">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one pap">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Akara">
+                      <h3 class="dish-name">Akara</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add akara">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove akara">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one akara">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Yam">
+                      <h3 class="dish-name">Yam</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add yam">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove yam">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one yam">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Egg sauce">
+                      <h3 class="dish-name">Egg sauce</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add egg sauce">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove egg sauce">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one egg sauce">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                  </div>
+                </div>
                 <article class="dish-card" data-name="English breakfast (eggs, sausages, toast and baked beans)">
                   <h3 class="dish-name">English breakfast — eggs, sausages, toast and baked beans</h3>
                   <div class="dish-actions">
@@ -108,17 +164,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one English breakfast">+</button>
                     </div>
                   </div>
-                </article>
-                <article class="dish-card" data-name="Nigerian breakfast (pap, akara, yam and egg sauce)">
-                  <h3 class="dish-name">Nigerian breakfast — pap, akara, yam and egg sauce</h3>
-                  <div class="dish-actions">
-                    <button class="dish-add" type="button" aria-label="Add Nigerian breakfast">Add</button>
-                    <div class="dish-stepper" hidden>
-                      <button class="step-btn" type="button" data-step="-1" aria-label="Remove Nigerian breakfast">−</button>
-                      <span class="step-count">1</span>
-                      <button class="step-btn" type="button" data-step="1" aria-label="Add one Nigerian breakfast">+</button>
-                    </div>
-                  </div>
+                  <p class="dish-min"></p>
                 </article>
               </div>
             </section>
@@ -136,20 +182,132 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one jollof rice">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Fried rice with assorted protein">
-                  <h3 class="dish-name">Fried rice with assorted protein</h3>
-                  <div class="dish-actions">
-                    <button class="dish-add" type="button" aria-label="Add fried rice">Add</button>
-                    <div class="dish-stepper" hidden>
-                      <button class="step-btn" type="button" data-step="-1" aria-label="Remove fried rice">−</button>
-                      <span class="step-count">1</span>
-                      <button class="step-btn" type="button" data-step="1" aria-label="Add one fried rice">+</button>
-                    </div>
+
+                <div class="dish-group">
+                  <div class="dish-group-head">
+                    <h3 class="dish-group-title">Fried rice with assorted protein</h3>
+                    <p class="dish-group-sub">The rice and each protein are ordered separately, with their own quantities.</p>
                   </div>
-                </article>
+                  <div class="dish-grid">
+                    <article class="dish-card" data-name="Fried rice">
+                      <h3 class="dish-name">Fried rice</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add fried rice">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove fried rice">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one fried rice">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                  </div>
+                  <p class="dish-group-label" id="assortedProteinLabel">Assorted protein</p>
+                  <div class="dish-grid" role="group" aria-labelledby="assortedProteinLabel">
+                    <article class="dish-card" data-name="Assorted protein — chicken">
+                      <h3 class="dish-name">Chicken</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add chicken (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove chicken">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one chicken">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Assorted protein — turkey">
+                      <h3 class="dish-name">Turkey</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add turkey (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove turkey">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one turkey">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Assorted protein — fish">
+                      <h3 class="dish-name">Fish</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add fish (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove fish">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one fish">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Assorted protein — meat">
+                      <h3 class="dish-name">Meat</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add meat (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove meat">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one meat">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Assorted protein — cow meat">
+                      <h3 class="dish-name">Cow meat</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add cow meat (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove cow meat">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one cow meat">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Assorted protein — goat meat">
+                      <h3 class="dish-name">Goat meat</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add goat meat (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove goat meat">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one goat meat">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Assorted protein — asu">
+                      <h3 class="dish-name">Asu</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add asu (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove asu">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one asu">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                    <article class="dish-card" data-name="Assorted protein — nkwobi">
+                      <h3 class="dish-name">Nkwobi</h3>
+                      <div class="dish-actions">
+                        <button class="dish-add" type="button" aria-label="Add nkwobi (assorted protein)">Add</button>
+                        <div class="dish-stepper" hidden>
+                          <button class="step-btn" type="button" data-step="-1" aria-label="Remove nkwobi">−</button>
+                          <span class="step-count">1</span>
+                          <button class="step-btn" type="button" data-step="1" aria-label="Add one nkwobi">+</button>
+                        </div>
+                      </div>
+                      <p class="dish-min"></p>
+                    </article>
+                  </div>
+                </div>
+
                 <article class="dish-card dish-card--units" data-name="Chicken wrap with grilled chicken and vegetables" data-protein="true">
                   <h3 class="dish-name">Chicken wrap with grilled chicken and vegetables</h3>
+                  <p class="dish-min"></p>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add chicken wrap">Add</button>
                     <div class="unit-editor" hidden>
@@ -181,6 +339,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one coconut rice">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
                 <article class="dish-card" data-name="Ofada rice with ayamase">
                   <h3 class="dish-name">Ofada rice with ayamase</h3>
@@ -192,6 +351,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one ofada rice">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
               </div>
             </section>
@@ -209,6 +369,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one egusi soup">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
                 <article class="dish-card" data-name="Efo riro">
                   <h3 class="dish-name">Efo riro</h3>
@@ -220,6 +381,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one efo riro">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
                 <article class="dish-card" data-name="Ogbono soup">
                   <h3 class="dish-name">Ogbono soup</h3>
@@ -231,6 +393,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one ogbono soup">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
                 <article class="dish-card" data-name="Pepper soup with assorted meats">
                   <h3 class="dish-name">Pepper soup with assorted meats</h3>
@@ -242,6 +405,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one pepper soup">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
                 <article class="dish-card" data-name="Catfish pepper soup">
                   <h3 class="dish-name">Catfish pepper soup</h3>
@@ -253,6 +417,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one catfish pepper soup">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
                 <article class="dish-card" data-name="Native rice">
                   <h3 class="dish-name">Native rice</h3>
@@ -264,8 +429,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one native rice">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Pounded yam" data-unit="pieces">
+                <article class="dish-card" data-name="Pounded yam">
                   <h3 class="dish-name">Pounded yam</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add pounded yam">Add</button>
@@ -275,8 +441,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one pounded yam">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Amala" data-unit="pieces">
+                <article class="dish-card" data-name="Amala">
                   <h3 class="dish-name">Amala</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add amala">Add</button>
@@ -286,8 +453,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one amala">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Eba" data-unit="pieces">
+                <article class="dish-card" data-name="Eba">
                   <h3 class="dish-name">Eba</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add eba">Add</button>
@@ -297,8 +465,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one eba">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Semovita" data-unit="pieces">
+                <article class="dish-card" data-name="Semovita">
                   <h3 class="dish-name">Semovita</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add semovita">Add</button>
@@ -308,6 +477,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one semovita">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
               </div>
             </section>
@@ -317,6 +487,7 @@
               <div class="dish-grid">
                 <article class="dish-card dish-card--units" data-name="Grilled chicken with seasoned potatoes" data-protein="true">
                   <h3 class="dish-name">Grilled chicken with seasoned potatoes</h3>
+                  <p class="dish-min"></p>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add grilled chicken">Add</button>
                     <div class="unit-editor" hidden>
@@ -348,9 +519,11 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one stir-fried noodles">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
                 <article class="dish-card dish-card--units" data-name="Grilled fish with accompanying sides" data-protein="true">
                   <h3 class="dish-name">Grilled fish with accompanying sides</h3>
+                  <p class="dish-min"></p>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add grilled fish">Add</button>
                     <div class="unit-editor" hidden>
@@ -378,7 +551,7 @@
             <section class="menu-section" id="sec-small-chops">
               <h2>Small chops &amp; pastries</h2>
               <div class="dish-grid">
-                <article class="dish-card" data-name="Small chops box (puff-puff, spring rolls, samosas, peppered chicken and grilled fish)" data-unit="pieces">
+                <article class="dish-card" data-name="Small chops box (puff-puff, spring rolls, samosas, peppered chicken and grilled fish)">
                   <h3 class="dish-name">Small chops box — puff-puff, spring rolls, samosas, peppered chicken and grilled fish</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add small chops box">Add</button>
@@ -388,8 +561,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one small chops box">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Party platter (puff-puff, spring rolls, fries and peppered chicken)" data-unit="pieces">
+                <article class="dish-card" data-name="Party platter (puff-puff, spring rolls, fries and peppered chicken)">
                   <h3 class="dish-name">Party platter — puff-puff, spring rolls, fries and peppered chicken</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add party platter">Add</button>
@@ -399,8 +573,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one party platter">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Puff-puff" data-unit="pieces">
+                <article class="dish-card" data-name="Puff-puff">
                   <h3 class="dish-name">Puff-puff</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add puff-puff">Add</button>
@@ -410,8 +585,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one puff-puff">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Spring rolls" data-unit="pieces">
+                <article class="dish-card" data-name="Spring rolls">
                   <h3 class="dish-name">Spring rolls</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add spring rolls">Add</button>
@@ -421,8 +597,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one spring roll">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Samosas" data-unit="pieces">
+                <article class="dish-card" data-name="Samosas">
                   <h3 class="dish-name">Samosas</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add samosas">Add</button>
@@ -432,8 +609,9 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one samosa">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
-                <article class="dish-card" data-name="Meat pie" data-unit="pieces">
+                <article class="dish-card" data-name="Meat pie">
                   <h3 class="dish-name">Meat pie</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add meat pie">Add</button>
@@ -443,6 +621,7 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one meat pie">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
               </div>
             </section>
@@ -452,6 +631,7 @@
               <div class="dish-grid">
                 <article class="dish-card dish-card--cake" data-name="Celebration cake">
                   <h3 class="dish-name">Celebration cake</h3>
+                  <p class="dish-min" id="cakeMin"></p>
                   <p class="cake-sub">Choose the shape, size and layers. Add the flavour and the message for the cake in the notes.</p>
                   <div class="cake-group">
                     <p class="cake-label" id="cakeShapeLabel">Shape</p>
@@ -477,7 +657,7 @@
                   <ul class="cake-lines" id="cakeLines"></ul>
                   <p class="cake-empty" id="cakeEmpty">Tap a size to add a cake to your order.</p>
                 </article>
-                <article class="dish-card" data-name="Pastries and desserts selection" data-unit="pieces">
+                <article class="dish-card" data-name="Pastries and desserts selection">
                   <h3 class="dish-name">Pastries and desserts selection</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add pastries and desserts selection">Add</button>
@@ -487,32 +667,43 @@
                       <button class="step-btn" type="button" data-step="1" aria-label="Add one pastries and desserts selection">+</button>
                     </div>
                   </div>
+                  <p class="dish-min"></p>
                 </article>
               </div>
             </section>
 
             <section class="custom-request" id="sec-custom" aria-labelledby="customTitle">
               <h2 id="customTitle">Want something that isn't listed?</h2>
-              <p class="custom-sub">Tell us the dish and how many litres. It joins your order, and we confirm the details with you.</p>
+              <p class="custom-sub">Tell us the dish and the quantity, and choose pieces, litres or trays. It joins your order, and we confirm the details with you.</p>
 
               <div class="custom-box">
                 <div class="field custom-field">
                   <label for="customName">Dish or request <span aria-hidden="true">*</span></label>
-                  <input id="customName" name="customName" type="text" maxlength="80" placeholder="e.g. Peppered snail" aria-describedby="customNameError">
+                  <input id="customName" name="customName" type="text" maxlength="80" placeholder="e.g. Peppered snail" aria-describedby="customNameError customQtyError">
                   <p class="field-error" id="customNameError" role="alert" hidden></p>
                 </div>
 
                 <div class="custom-controls">
+                  <div class="custom-unit">
+                    <span class="custom-qty-label" id="customUnitLabel">Unit</span>
+                    <div class="chip-row" role="group" aria-labelledby="customUnitLabel" id="customUnitChips">
+                      <button class="option-chip" type="button" data-custom-unit="pcs" aria-pressed="false">Pcs</button>
+                      <button class="option-chip" type="button" data-custom-unit="litres" aria-pressed="true">Litres</button>
+                      <button class="option-chip" type="button" data-custom-unit="trays" aria-pressed="false">Tray</button>
+                    </div>
+                  </div>
                   <div class="custom-qty">
-                    <span class="custom-qty-label" id="customQtyLabel">Quantity (litres)</span>
-                    <div class="dish-stepper" role="group" aria-labelledby="customQtyLabel">
+                    <label class="custom-qty-label" for="customQtyInput" id="customQtyLabel">Quantity</label>
+                    <div class="dish-stepper">
                       <button class="step-btn" type="button" id="customMinus" aria-label="Decrease quantity" disabled>−</button>
-                      <span class="step-count" id="customQty">1 L</span>
+                      <input class="qty-input" id="customQtyInput" type="text" inputmode="numeric" pattern="[0-9]*" value="1" aria-labelledby="customQtyLabel">
+                      <span class="qty-unit" id="customQtyUnit">litre</span>
                       <button class="step-btn" type="button" id="customPlus" aria-label="Increase quantity">+</button>
                     </div>
                   </div>
                   <button class="btn btn--solid custom-add-btn" type="button" id="customAdd">Add to order</button>
                 </div>
+                <p class="field-error custom-qty-error" id="customQtyError" role="alert" hidden></p>
               </div>
 
               <p class="micro custom-note">We'll confirm if we can make it</p>
@@ -532,7 +723,7 @@
               <h2>Your order</h2>
               <p class="order-panel-count"><span id="orderCount">0</span> <span id="orderCountLabel">selected</span></p>
               <ul class="order-panel-list" id="orderSummaryList"><li class="order-empty">No dishes selected yet.</li></ul>
-              <p class="micro">Minimums apply per dish: 1 litre, 1 piece, 10 pieces or 1 tray, or 1 cake. Total price is confirmed by the kitchen before payment.</p>
+              <p class="micro">Each dish shows its minimum under the name. Total price is confirmed by the kitchen before payment.</p>
               <button class="btn btn--solid btn--full" type="button" id="reviewOrderPanel" disabled>Review &amp; send</button>
             </div>
           </aside>
@@ -549,7 +740,7 @@
               <h2>Review your order</h2>
               <ul class="review-items" id="reviewItems"></ul>
               <p class="order-total"><span id="reviewCount">0</span> <span id="reviewCountLabel">selected</span></p>
-              <p class="micro">Minimums apply per dish: 1 litre, 1 piece, 10 pieces or 1 tray, or 1 cake. Total price is confirmed by the kitchen before payment.</p>
+              <p class="micro">Each dish shows its minimum under the name. Total price is confirmed by the kitchen before payment.</p>
             </div>
 
             <div class="review-details">

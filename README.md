@@ -45,12 +45,14 @@ The header button on every page except the planner reads **"Order now"** and ope
 
 | Section | Content |
 | --- | --- |
-| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts. Rice, soups and mains use a −/+ stepper (1–99) in litres; swallow, small chops and pastries use pieces. Protein dishes and the chicken wrap switch between **Pcs** (minimum 10) and **Tray** (minimum 1), and both units can be ordered as separate lines. The celebration cake is built by **shape** (round, square or sheet), **size** and **layers** (2 or 3; sheet has no layers), with a serving guide per size; each chosen size is its own line with a −/+ stepper and editable number (1–99), shown as "2 cakes" |
+| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts. Every card shows its unit and minimum under the name ("Minimum 20 pcs"). Combo dishes are split into their parts under the original name (Nigerian breakfast → Pap, Akara, Yam, Egg sauce; fried rice with assorted protein → Fried rice plus eight assorted proteins), each card with its own editable quantity (1–99). Chicken is in pieces (minimum 10); Asu and Nkwobi only in litres (minimum 1). Protein dishes and the chicken wrap switch between **Pcs** (minimum 10) and **Tray** (minimum 1), and both units can be ordered as separate lines. The celebration cake is built by **shape** (round, square or sheet), **size** and **layers** (2 or 3; sheet has no layers), with a serving guide per size; each chosen size is its own line with a −/+ stepper and editable number, shown as "2 cakes". The custom-request box carries a **Pcs / Litres / Tray** selector; a protein word in the name switches it to pcs (minimum 10) and asu/nkwobi to litres (minimum 1), and a unit the customer picks is kept |
 | Delivery | Organisation or name, phone, email, address (required), date needed, preferred time |
-| Summary | Live list of selected dishes and a mixed total such as "1 litre + 3 pieces + 1 tray + 2 cakes"; price is confirmed by the kitchen before payment |
+| Summary | Live list of selected dishes and a mixed total such as "1 litre + 30 pcs + 1 tray + 2 cakes"; price is confirmed by the kitchen before payment |
 | Notes | Free-text dietary needs or instructions |
 
-Each order gets a client-side reference (`2HK-YYMMDD-XXXX`) written into the message subject and body, so the kitchen can quote against it. The WhatsApp message is the full written order — customer contact, delivery details, every dish with its quantity and unit, any custom requests, the mixed total and notes — so the kitchen never has to open a link to see what to cook. Email uses the same text. After sending, the page offers an "Open printable receipt" link to `receipt.html`, which rebuilds the order from the URL hash. Each order is also written to the insert-only `orders` table in Supabase (ref, customer and delivery fields, items/customs JSON, total units, status `new`) before WhatsApp or email opens; a failed save is logged to the console and never shown to the customer. No payment is taken on the site; the visitor presses send inside WhatsApp or their email client.
+Each order gets a client-side reference (`2HK-YYMMDD-XXXX`) written into the message subject and body, so the kitchen can quote against it. The WhatsApp message is a monospace receipt in triple backticks: business name, "NEW ORDER", reference, date and time placed, customer name, phone, address, date and time needed, a QTY/ITEM list where each line carries its own unit ("20 pcs Akara"), a CUSTOM REQUESTS section when there are any, notes, "TOTAL:" with each unit listed separately ("1 litre, 30 pcs, 2 trays, 3 cakes"), and "Price and delivery to be confirmed". Email uses the same text. After sending, the page offers an "Open printable receipt" link to `receipt.html`, which rebuilds the order from the URL hash. Each order is also written to the insert-only `orders` table in Supabase (ref, customer and delivery fields, items/customs JSON, total units, status `new`) before WhatsApp or email opens; a failed save is logged to the console and never shown to the customer. No payment is taken on the site; the visitor presses send inside WhatsApp or their email client.
+
+Every dish's unit and minimum lives in one table, `MENU_LIMITS`, at the top of `web/assets/app.js` (`{ dish, unit, min }`, one line per unit); the custom-request words and minimums sit beside it in `CUSTOM_UNITS`. Edit those to change a rule — no markup change needed.
 
 The **"Plan your menu"** button on the planner itself stays on **`quote.html`**, where the visitor builds a detailed catering brief and sends it via WhatsApp or email:
 
@@ -201,21 +203,21 @@ The menu interests and cuisine controls are plain radio buttons and checkboxes s
 
 ### Order form
 
-The form on `order.html` (`#orderForm`) **stores nothing, charges nothing and posts nowhere**. It has two parts:
+The form on `order.html` (`#orderForm`) **stores nothing itself and charges nothing**. It has two steps:
 
-- **Dishes.** Each dish is an `.order-item` pairing a checkbox (`name="item"`, the value is the dish name sent in the message) with a `.qty` number input. The checkboxes are grouped by course in fieldsets. The quantity clamps to 1–99 and writes back to the input.
-- **Delivery.** `oName`, `oPhone` and `oAddress` are required; `oEmail` is validated only if filled; `oDate`, `oTime` and `oNotes` are optional.
+- **Dishes.** Each dish is a tappable `.dish-card`; selecting one reveals a −/editable number/+ stepper. Units and minimums come from `MENU_LIMITS`, and the minimum is printed under every dish name. Protein and chicken-wrap cards (`data-protein`) also offer a Pcs/Tray switch and can hold one line per unit. The cake card builds a line per shape + size + layers. The custom-request box has its own name field, Pcs/Litres/Tray selector and quantity, and adds a line to the order.
+- **Review and send.** `oName`, `oPhone` and `oAddress` are required; `oEmail` is validated only if filled; `oDate`, `oTime` and `oNotes` are optional.
 
-A live summary (`#orderSummaryList`, `#orderCount`) updates on every change. On send it:
+A live summary (`#orderSummaryList`, `#orderCount`, the mobile bar and the review list) updates on every change and totals each unit separately. On send it:
 
-1. Validates name, phone, address, optional email and at least one selected dish.
+1. Validates name, phone, address, optional email and at least one unit selected.
 2. Generates an order reference, `2HK-` + date (YYMMDD) + four random characters.
-3. Encodes the whole order as compact JSON — keys `n` reference, `c` name, `p` phone, `e` email, `a` address, `d` date, `t` time, `o` notes, `i` `[dish, qty]` pairs, `x` custom requests — into base64url for the on-page printable receipt link.
-4. **Send order on WhatsApp** opens `https://wa.me/<PHONE>?text=<full written order>`; **Send order by email** opens a `mailto:` with subject `Order <ref> — 2nd Home Kitchen & Cakes` and the same full order.
+3. Encodes the whole order as compact JSON — keys `n` reference, `c` name, `p` phone, `e` email, `a` address, `d` date, `t` time, `o` notes, `i` `[dish, qty, unit]` items, `x` `[name, qty, unit]` custom requests — into base64url for the on-page printable receipt link.
+4. Writes the order to Supabase and then **Send order on WhatsApp** opens `https://wa.me/<PHONE>?text=<receipt message>`; **Send order by email** opens a `mailto:` with subject `Order <ref> — 2nd Home Kitchen & Cakes` and the same text.
 
 `receipt.html` never posts anywhere: it decodes the hash locally, shows the receipt card and a plain 404-style message if the link is incomplete. It is marked `noindex`. The link is built from the page the order was placed on, so it stays on whichever host the customer used.
 
-The price is deliberately left out: the kitchen confirms the total and payment in the conversation. The order logic is an IIFE in `web/assets/app.js` placed **before** the quote block, because the quote block ends with `if (!form) return;`. To add a dish, copy one `.order-item` block inside the right fieldset and give the checkbox a unique `value`.
+The price is deliberately left out: the kitchen confirms the total and payment in the conversation. The order logic is an IIFE in `web/assets/app.js` placed **before** the quote block, because the quote block ends with `if (!form) return;`. To add a dish, copy one `.dish-card` block and add its name to `MENU_LIMITS`; a dish missing from that table falls back to 1 litre, minimum 1.
 
 ### Receipt page
 
@@ -249,7 +251,7 @@ The project URL and publishable key sit in the clearly marked `SUPABASE` object 
 
 `supabase/schema.sql` creates `menu_items`, seeds it with the current menu, adds constraints and policies to the existing `reviews` table, and is safe to run more than once. Paste it into **Supabase → SQL Editor → Run**. To add or reorder a dish, edit the `menu_items` rows in the Table Editor (`sort_order` controls position, `is_active = false` hides it); the menu page picks the change up on reload.
 
-Only `menu.html` is data-driven. The order page's checkboxes are still hand-written markup, so a dish added to `menu_items` must also be added there to be orderable.
+Only `menu.html` is data-driven. The order page's dish cards and `MENU_LIMITS` are hand-written, so a dish added to `menu_items` must also be added to both to be orderable.
 
 ---
 

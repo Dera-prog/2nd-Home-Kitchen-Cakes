@@ -10,6 +10,81 @@ const SUPABASE = {
   publishableKey: "sb_publishable_ojRQ0o_bRUygxekS-2k7Ew_496anNp1",
 };
 
+/* ================================================================
+   MENU LIMITS — the one place for every dish's unit and minimum.
+   unit: "litres" | "pcs" | "trays" | "cakes"
+   A dish sold by two units gets two lines, one per unit.
+   ================================================================ */
+const MENU_LIMITS = [
+  // Breakfast
+  { dish: "English breakfast (eggs, sausages, toast and baked beans)", unit: "litres", min: 1 },
+  { dish: "Pap", unit: "litres", min: 1 },
+  { dish: "Akara", unit: "pcs", min: 20 },
+  { dish: "Yam", unit: "litres", min: 1 },
+  { dish: "Egg sauce", unit: "litres", min: 1 },
+
+  // Rice & mains
+  { dish: "Jollof rice with grilled chicken and plantain", unit: "litres", min: 1 },
+  { dish: "Fried rice", unit: "litres", min: 1 },
+  { dish: "Assorted protein — chicken", unit: "pcs", min: 10 },
+  { dish: "Assorted protein — turkey", unit: "pcs", min: 10 },
+  { dish: "Assorted protein — fish", unit: "pcs", min: 10 },
+  { dish: "Assorted protein — meat", unit: "pcs", min: 10 },
+  { dish: "Assorted protein — cow meat", unit: "pcs", min: 10 },
+  { dish: "Assorted protein — goat meat", unit: "pcs", min: 10 },
+  { dish: "Assorted protein — asu", unit: "litres", min: 1 },
+  { dish: "Assorted protein — nkwobi", unit: "litres", min: 1 },
+  { dish: "Chicken wrap with grilled chicken and vegetables", unit: "pcs", min: 10 },
+  { dish: "Chicken wrap with grilled chicken and vegetables", unit: "trays", min: 1 },
+  { dish: "Coconut rice with fish or chicken", unit: "litres", min: 1 },
+  { dish: "Ofada rice with ayamase", unit: "litres", min: 1 },
+
+  // Soups & swallow
+  { dish: "Egusi soup", unit: "litres", min: 1 },
+  { dish: "Efo riro", unit: "litres", min: 1 },
+  { dish: "Ogbono soup", unit: "litres", min: 1 },
+  { dish: "Pepper soup with assorted meats", unit: "litres", min: 1 },
+  { dish: "Catfish pepper soup", unit: "litres", min: 1 },
+  { dish: "Native rice", unit: "litres", min: 1 },
+  { dish: "Pounded yam", unit: "pcs", min: 1 },
+  { dish: "Amala", unit: "pcs", min: 1 },
+  { dish: "Eba", unit: "pcs", min: 1 },
+  { dish: "Semovita", unit: "pcs", min: 1 },
+
+  // Dinner
+  { dish: "Grilled chicken with seasoned potatoes", unit: "pcs", min: 10 },
+  { dish: "Grilled chicken with seasoned potatoes", unit: "trays", min: 1 },
+  { dish: "Stir-fried noodles with vegetables and protein", unit: "litres", min: 1 },
+  { dish: "Grilled fish with accompanying sides", unit: "pcs", min: 10 },
+  { dish: "Grilled fish with accompanying sides", unit: "trays", min: 1 },
+
+  // Small chops & pastries
+  { dish: "Small chops box (puff-puff, spring rolls, samosas, peppered chicken and grilled fish)", unit: "pcs", min: 1 },
+  { dish: "Party platter (puff-puff, spring rolls, fries and peppered chicken)", unit: "pcs", min: 1 },
+  { dish: "Puff-puff", unit: "pcs", min: 1 },
+  { dish: "Spring rolls", unit: "pcs", min: 1 },
+  { dish: "Samosas", unit: "pcs", min: 1 },
+  { dish: "Meat pie", unit: "pcs", min: 1 },
+
+  // Cakes & desserts
+  { dish: "Celebration cake", unit: "cakes", min: 1 },
+  { dish: "Pastries and desserts selection", unit: "pcs", min: 1 },
+];
+
+/* Custom requests — unit minimums and the words that pick a unit.
+   An exception word (asu, nkwobi) always means litres; a protein
+   word switches to pcs. A unit the customer picks always wins. */
+const CUSTOM_UNITS = {
+  limits: { pcs: 10, litres: 1, trays: 1 },
+  proteinWords: [
+    "fish", "catfish", "chicken", "turkey", "beef", "meat", "goat", "snail",
+    "ponmo", "kpomo", "shaki", "prawn", "shrimp", "crayfish", "crab", "pork",
+    "mutton", "gizzard", "liver",
+  ],
+  litreWords: ["asu", "nkwobi"],
+  default: "litres",
+};
+
 (() => {
   "use strict";
 
@@ -133,7 +208,7 @@ const SUPABASE = {
         t: order.time,
         o: order.notes,
         i: order.items.map((it) => [it.name, it.qty, it.unit || "litres"]),
-        x: (order.customs || []).map((it) => [it.name, it.qty, "litres"]),
+        x: (order.customs || []).map((it) => [it.name, it.qty, it.unit || "litres"]),
       })
     );
     return url.href;
@@ -169,11 +244,14 @@ const SUPABASE = {
     const unitLines = new Map();
     const activeUnit = new Map();
     const proteinErrors = new Map();
+    const cardAlerts = new Map();
     const cake = { shape: "round", size: null, layers: 2, lines: [] };
     const cakeCard = orderForm.querySelector(".dish-card--cake");
     const customs = [];
     let customSeq = 0;
     let customQty = 1;
+    let customUnit = CUSTOM_UNITS.default;
+    let customUnitManual = false;
     const MAX_QTY = 99;
     const MIN_UNITS = 1;
 
@@ -196,11 +274,18 @@ const SUPABASE = {
       note: "Servings vary with how the cake is cut. We'll confirm the size and layers with you.",
     };
 
-    /* Protein minimum and note — edit these. */
-    const PROTEIN = {
-      minPcs: 10,
-      note: "Minimum order: 10 pieces and above. A tray holds 10 pieces or more.",
+    const LIMITS = new Map();
+    MENU_LIMITS.forEach(({ dish, unit, min }) => {
+      if (!LIMITS.has(dish)) LIMITS.set(dish, []);
+      LIMITS.get(dish).push({ unit, min });
+    });
+    const limitsFor = (name) => LIMITS.get(name) || [];
+    const firstLimit = (name) => limitsFor(name)[0] || { unit: "litres", min: 1 };
+    const minFor = (name, unit) => {
+      const hit = limitsFor(name).find((entry) => entry.unit === unit);
+      return hit ? hit.min : 1;
     };
+    const isMultiUnit = (name) => limitsFor(name).length > 1;
 
     const countEl = document.getElementById("orderCount");
     const countLabelEl = document.getElementById("orderCountLabel");
@@ -218,7 +303,10 @@ const SUPABASE = {
 
     const customNameEl = document.getElementById("customName");
     const customNameError = document.getElementById("customNameError");
-    const customQtyEl = document.getElementById("customQty");
+    const customQtyInput = document.getElementById("customQtyInput");
+    const customQtyUnit = document.getElementById("customQtyUnit");
+    const customQtyError = document.getElementById("customQtyError");
+    const customUnitChips = document.getElementById("customUnitChips");
     const customMinus = document.getElementById("customMinus");
     const customPlus = document.getElementById("customPlus");
     const customAdd = document.getElementById("customAdd");
@@ -226,10 +314,33 @@ const SUPABASE = {
 
     const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
 
+    const unitWord = (n, unit) => {
+      if (unit === "litres") return n === 1 ? "litre" : "litres";
+      if (unit === "trays") return n === 1 ? "tray" : "trays";
+      if (unit === "cakes") return n === 1 ? "cake" : "cakes";
+      return "pcs";
+    };
+
+    const unitNoun = (unit) => {
+      if (unit === "litres") return "litre";
+      if (unit === "trays") return "tray";
+      if (unit === "cakes") return "cake";
+      return "piece";
+    };
+
+    const qtyLabel = (n, unit) => n + " " + unitWord(n, unit);
+
+    const stepperText = (n, unit) => (unit === "litres" ? n + " L" : qtyLabel(n, unit));
+
+    const minLabel = (name) =>
+      "Minimum " + limitsFor(name).map((entry) => qtyLabel(entry.min, entry.unit)).join(" · ");
+
+    const minimumMessage = (min, unit) => "Minimum order is " + qtyLabel(min, unit) + ".";
+
     const unitsText = (t) => {
       const parts = [];
       if (t.litres) parts.push(plural(t.litres, "litre", "litres"));
-      if (t.pieces) parts.push(plural(t.pieces, "piece", "pieces"));
+      if (t.pieces) parts.push(plural(t.pieces, "pc", "pcs"));
       if (t.trays) parts.push(plural(t.trays, "tray", "trays"));
       if (t.cakes) parts.push(plural(t.cakes, "cake", "cakes"));
       return parts.length ? parts.join(" + ") : "0";
@@ -238,28 +349,13 @@ const SUPABASE = {
     const unitsTextShort = (t) => {
       const parts = [];
       if (t.litres) parts.push(t.litres + " L");
-      if (t.pieces) parts.push(t.pieces + (t.pieces === 1 ? " pc" : " pcs"));
+      if (t.pieces) parts.push(t.pieces + " pcs");
       if (t.trays) parts.push(plural(t.trays, "tray", "trays"));
       if (t.cakes) parts.push(plural(t.cakes, "cake", "cakes"));
       return parts.length ? parts.join(" + ") : "0";
     };
 
-    const shortUnit = (it) => {
-      if (it.unit === "litres") return it.qty + " L";
-      if (it.unit === "pieces" || it.unit === "pcs") return it.qty + (it.qty === 1 ? " pc" : " pcs");
-      if (it.unit === "trays") return plural(it.qty, "tray", "trays");
-      if (it.unit === "cakes") return it.qty + " x";
-      return String(it.qty);
-    };
-
-    const longUnit = (it) => {
-      if (it.unit === "litres") return it.qty + " L";
-      if (it.unit === "pieces") return plural(it.qty, "piece", "pieces");
-      if (it.unit === "pcs") return it.qty + (it.qty === 1 ? " pc" : " pcs");
-      if (it.unit === "trays") return plural(it.qty, "tray", "trays");
-      if (it.unit === "cakes") return it.qty + " x";
-      return String(it.qty);
-    };
+    const shortUnit = (it) => stepperText(it.qty, it.unit);
 
     const setCounts = (countNode, labelNode, t) => {
       if (countNode) countNode.textContent = unitsText(t);
@@ -275,8 +371,6 @@ const SUPABASE = {
         year: "numeric",
       });
     };
-
-    const unitOf = (card) => (card.dataset.unit === "pieces" ? "pieces" : "litres");
 
     const cakeKey = (line) => [line.shape, line.size, line.layers].join("|");
 
@@ -294,26 +388,23 @@ const SUPABASE = {
           );
           return;
         }
+        const name = card.dataset.name;
         if (card.dataset.protein) {
-          ["pcs", "trays"].forEach((unit) => {
-            const qty = unitLines.get(card.dataset.name + "|" + unit);
-            if (qty) out.push({ name: card.dataset.name, qty: qty, unit: unit });
+          limitsFor(name).forEach(({ unit }) => {
+            const qty = unitLines.get(name + "|" + unit);
+            if (qty) out.push({ name: name, qty: qty, unit: unit });
           });
           return;
         }
-        if (selection.has(card.dataset.name)) {
-          out.push({
-            name: card.dataset.name,
-            qty: selection.get(card.dataset.name),
-            unit: unitOf(card),
-          });
+        if (selection.has(name)) {
+          out.push({ name: name, qty: selection.get(name), unit: firstLimit(name).unit });
         }
       });
       return out;
     };
 
     const customItems = () =>
-      customs.map((entry) => ({ name: entry.name, qty: entry.qty, unit: "litres" }));
+      customs.map((entry) => ({ name: entry.name, qty: entry.qty, unit: entry.unit }));
 
     const items = () => [...menuItems(), ...customItems()];
 
@@ -333,10 +424,65 @@ const SUPABASE = {
 
     const totalItems = () => totals().count;
 
+    const customLimit = () => CUSTOM_UNITS.limits[customUnit];
+
+    const setCustomQtyError = (message) => {
+      customQtyError.textContent = message || "";
+      customQtyError.hidden = !message;
+      customQtyInput.classList.toggle("is-bad", Boolean(message));
+      customQtyInput.setAttribute("aria-invalid", message ? "true" : "false");
+    };
+
     const setCustomQty = (qty) => {
       customQty = Math.max(1, Math.min(MAX_QTY, qty));
-      customQtyEl.textContent = customQty + " L";
-      customMinus.disabled = customQty <= 1;
+      customQtyInput.value = String(customQty);
+      customQtyUnit.textContent = unitWord(customQty, customUnit);
+      customMinus.disabled = customQty <= customLimit();
+      customPlus.disabled = customQty >= MAX_QTY;
+    };
+
+    const syncCustomUnit = () => {
+      customUnitChips.querySelectorAll("[data-custom-unit]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.customUnit === customUnit));
+      });
+    };
+
+    const setCustomUnit = (unit, manual) => {
+      const prevLimit = customLimit();
+      customUnit = unit;
+      if (manual) customUnitManual = true;
+      syncCustomUnit();
+      setCustomQtyError("");
+      const next =
+        !manual && customQty <= prevLimit
+          ? customLimit()
+          : Math.max(customQty, customLimit());
+      setCustomQty(next);
+    };
+
+    const customNameHas = (words) => {
+      const tokens = customNameEl.value.toLowerCase().split(/[^a-z]+/);
+      return words.some((word) => tokens.includes(word) || tokens.includes(word + "s"));
+    };
+
+    const autoCustomUnit = () => {
+      if (customUnitManual) return;
+      let unit = CUSTOM_UNITS.default;
+      if (customNameHas(CUSTOM_UNITS.litreWords)) unit = "litres";
+      else if (customNameHas(CUSTOM_UNITS.proteinWords)) unit = "pcs";
+      if (unit !== customUnit) setCustomUnit(unit, false);
+    };
+
+    const commitCustomQty = () => {
+      const digits = customQtyInput.value.replace(/\D/g, "");
+      let qty = parseInt(digits, 10) || customLimit();
+      if (qty < customLimit()) {
+        qty = customLimit();
+        setCustomQtyError(minimumMessage(customLimit(), customUnit));
+      } else {
+        setCustomQtyError("");
+      }
+      setCustomQty(qty);
     };
 
     const setCustomError = (message) => {
@@ -355,7 +501,7 @@ const SUPABASE = {
 
         const qtyEl = document.createElement("span");
         qtyEl.className = "summary-qty";
-        qtyEl.textContent = entry.qty + " L";
+        qtyEl.textContent = qtyLabel(entry.qty, entry.unit);
 
         const nameEl = document.createElement("span");
         nameEl.className = "custom-list-name";
@@ -380,9 +526,17 @@ const SUPABASE = {
         customNameEl.focus();
         return;
       }
-      customs.push({ id: ++customSeq, name: name.slice(0, 80), qty: customQty });
+      commitCustomQty();
+      customs.push({
+        id: ++customSeq,
+        name: name.slice(0, 80),
+        qty: customQty,
+        unit: customUnit,
+      });
       customNameEl.value = "";
       setCustomError("");
+      customUnitManual = false;
+      setCustomUnit(CUSTOM_UNITS.default, false);
       setCustomQty(1);
       render();
       customNameEl.focus();
@@ -471,6 +625,8 @@ const SUPABASE = {
 
     const renderCake = () => {
       if (!cakeCard) return;
+      const minEl = document.getElementById("cakeMin");
+      if (minEl) minEl.textContent = minLabel("Celebration cake");
       renderSizeChips();
       cakeCard.querySelectorAll("[data-shape]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.dataset.shape === cake.shape));
@@ -534,7 +690,7 @@ const SUPABASE = {
 
     const unitKey = (name, unit) => name + "|" + unit;
 
-    const proteinUnitOf = (name) => activeUnit.get(name) || "pcs";
+    const proteinUnitOf = (name) => activeUnit.get(name) || firstLimit(name).unit;
 
     const unitChipValue = (btn) => (btn.dataset.unit === "tray" ? "trays" : "pcs");
 
@@ -543,12 +699,7 @@ const SUPABASE = {
       else proteinErrors.delete(name);
     };
 
-    const unitMinimum = (unit) => (unit === "trays" ? 1 : PROTEIN.minPcs);
-
-    const minimumMessage = (unit) =>
-      unit === "trays"
-        ? "Minimum order is 1 tray."
-        : "Minimum order is " + PROTEIN.minPcs + " pieces.";
+    const unitMinimum = (name, unit) => minFor(name, unit);
 
     const renderProtein = (card) => {
       const name = card.dataset.name;
@@ -556,9 +707,12 @@ const SUPABASE = {
       const key = unitKey(name, unit);
       const hasLine = unitLines.has(key);
       const qty = hasLine ? unitLines.get(key) : 0;
-      const min = unitMinimum(unit);
-      const anyLine =
-        unitLines.has(unitKey(name, "pcs")) || unitLines.has(unitKey(name, "trays"));
+      const min = unitMinimum(name, unit);
+      const anyLine = limitsFor(name).some(({ unit: allowed }) =>
+        unitLines.has(unitKey(name, allowed))
+      );
+      const minEl = card.querySelector(".dish-min");
+      if (minEl) minEl.textContent = minLabel(name);
       const editor = card.querySelector(".unit-editor");
 
       card.classList.toggle("is-selected", anyLine);
@@ -601,12 +755,92 @@ const SUPABASE = {
         "Remove " + name + " (" + (unit === "trays" ? "trays" : "pieces") + ") from your order"
       );
 
-      editor.querySelector(".unit-note").textContent = PROTEIN.note;
+      const pcsMin = minFor(name, "pcs");
+      editor.querySelector(".unit-note").textContent =
+        "Minimum order: " + pcsMin + " pcs and above. A tray holds " + pcsMin + " pcs or more.";
 
       const error = editor.querySelector(".unit-error");
       const message = proteinErrors.get(name) || "";
       error.textContent = message;
       error.hidden = !message;
+    };
+
+    const setCardAlert = (name, message) => {
+      if (message) cardAlerts.set(name, message);
+      else cardAlerts.delete(name);
+    };
+
+    const ensureRemove = (name, stepper, min) => {
+      let remove = stepper.querySelector(".line-remove");
+      if (min > 1 && !remove) {
+        remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "line-remove";
+        remove.dataset.removeDish = name;
+        remove.textContent = "×";
+        stepper.appendChild(remove);
+      }
+      if (remove) remove.setAttribute("aria-label", "Remove " + name + " from your order");
+    };
+
+    const ensureSimpleQty = (stepper, name, unit, qty, min) => {
+      let input = stepper.querySelector(".qty-input");
+      if (!input) {
+        const span = stepper.querySelector(".step-count");
+        input = document.createElement("input");
+        input.className = "qty-input";
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.pattern = "[0-9]*";
+        input.maxLength = 2;
+        if (span) span.replaceWith(input);
+        else stepper.insertBefore(input, stepper.querySelector('[data-step="1"]'));
+      }
+      let label = stepper.querySelector(".qty-unit");
+      if (!label) {
+        label = document.createElement("span");
+        label.className = "qty-unit";
+        input.after(label);
+      }
+      input.setAttribute(
+        "aria-label",
+        "Quantity of " + name + " in " + (unit === "litres" ? "litres" : unitWord(2, unit))
+      );
+      input.value = qty > 0 ? String(qty) : "";
+      input.placeholder = String(min);
+      label.textContent = unit === "litres" ? "L" : unitWord(qty || min, unit);
+    };
+
+    const renderSimple = (card) => {
+      const name = card.dataset.name;
+      const unit = firstLimit(name).unit;
+      const min = minFor(name, unit);
+      const qty = selection.get(name) || 0;
+
+      const minEl = card.querySelector(".dish-min");
+      const alert = cardAlerts.get(name);
+      if (minEl) {
+        minEl.textContent = alert || minLabel(name);
+        minEl.classList.toggle("is-error", Boolean(alert));
+      }
+
+      card.classList.toggle("is-selected", qty > 0);
+      const addBtn = card.querySelector(".dish-add");
+      if (addBtn) addBtn.hidden = qty > 0;
+      const stepper = card.querySelector(".dish-stepper");
+      if (!stepper) return;
+      stepper.hidden = qty === 0;
+      ensureRemove(name, stepper, min);
+      ensureSimpleQty(stepper, name, unit, qty, min);
+      if (qty > 0) {
+        stepper.querySelector('[data-step="-1"]').setAttribute(
+          "aria-label",
+          qty === 1
+            ? "Remove " + name + " from your order"
+            : "Remove one " + unitNoun(unit) + " of " + name
+        );
+        stepper.querySelector('[data-step="1"]').disabled = qty >= MAX_QTY;
+      }
     };
 
     const render = () => {
@@ -619,24 +853,7 @@ const SUPABASE = {
           renderProtein(card);
           return;
         }
-        const qty = selection.get(card.dataset.name) || 0;
-        card.classList.toggle("is-selected", qty > 0);
-        const addBtn = card.querySelector(".dish-add");
-        if (addBtn) addBtn.hidden = qty > 0;
-        const stepper = card.querySelector(".dish-stepper");
-        stepper.hidden = qty === 0;
-        if (qty > 0) {
-          const unit = unitOf(card);
-          card.querySelector(".step-count").textContent =
-            qty + (unit === "pieces" ? (qty === 1 ? " pc" : " pcs") : " L");
-          stepper.querySelector('[data-step="-1"]').setAttribute(
-            "aria-label",
-            qty === 1
-              ? "Remove " + card.dataset.name + " from your order"
-              : "Remove one " + (unit === "pieces" ? "piece" : "litre") + " of " + card.dataset.name
-          );
-          stepper.querySelector('[data-step="1"]').disabled = qty >= MAX_QTY;
-        }
+        renderSimple(card);
       });
 
       renderCustoms();
@@ -657,14 +874,25 @@ const SUPABASE = {
     };
 
     const setQty = (name, qty) => {
-      if (qty <= 0) selection.delete(name);
-      else selection.set(name, Math.min(MAX_QTY, qty));
+      const { unit, min } = firstLimit(name);
+      if (qty <= 0) {
+        selection.delete(name);
+        setCardAlert(name, "");
+      } else if (qty < min) {
+        setCardAlert(name, minimumMessage(min, unit));
+      } else {
+        selection.set(name, Math.min(MAX_QTY, qty));
+        setCardAlert(name, "");
+      }
       render();
     };
 
     const addDish = (card) => {
       const name = card.dataset.name;
-      if (!selection.has(name)) selection.set(name, 1);
+      if (!selection.has(name)) {
+        const { unit, min } = firstLimit(name);
+        selection.set(name, min);
+      }
       render();
     };
 
@@ -689,7 +917,7 @@ const SUPABASE = {
 
     const addUnitLine = (name) => {
       const unit = proteinUnitOf(name);
-      unitLines.set(unitKey(name, unit), unitMinimum(unit));
+      unitLines.set(unitKey(name, unit), unitMinimum(name, unit));
       setProteinError(name, "");
       render();
     };
@@ -697,7 +925,7 @@ const SUPABASE = {
     const stepUnit = (name, delta) => {
       const unit = proteinUnitOf(name);
       const key = unitKey(name, unit);
-      const min = unitMinimum(unit);
+      const min = unitMinimum(name, unit);
       if (!unitLines.has(key)) {
         unitLines.set(key, min);
         setProteinError(name, "");
@@ -706,7 +934,7 @@ const SUPABASE = {
       }
       const qty = unitLines.get(key);
       if (delta < 0 && qty <= min) {
-        setProteinError(name, minimumMessage(unit));
+        setProteinError(name, minimumMessage(min, unit));
         render();
         return;
       }
@@ -717,7 +945,7 @@ const SUPABASE = {
 
     const removeUnit = (name) => {
       unitLines.delete(unitKey(name, proteinUnitOf(name)));
-      if (!unitLines.has(unitKey(name, "pcs")) && !unitLines.has(unitKey(name, "trays"))) {
+      if (!limitsFor(name).some(({ unit }) => unitLines.has(unitKey(name, unit)))) {
         activeUnit.delete(name);
       }
       setProteinError(name, "");
@@ -787,6 +1015,14 @@ const SUPABASE = {
         return;
       }
 
+      const removeBtn = event.target.closest(".line-remove");
+      if (removeBtn) {
+        selection.delete(name);
+        setCardAlert(name, "");
+        render();
+        return;
+      }
+
       const stepBtn = event.target.closest(".step-btn");
       if (stepBtn) {
         setQty(name, (selection.get(name) || 0) + Number(stepBtn.dataset.step));
@@ -795,11 +1031,28 @@ const SUPABASE = {
       if (event.target.closest(".dish-add") || !selection.has(name)) addDish(card);
     });
 
-    customMinus.addEventListener("click", () => setCustomQty(customQty - 1));
-    customPlus.addEventListener("click", () => setCustomQty(customQty + 1));
+    customMinus.addEventListener("click", () => {
+      if (customQty <= customLimit()) return;
+      setCustomQtyError("");
+      setCustomQty(customQty - 1);
+    });
+    customPlus.addEventListener("click", () => {
+      setCustomQtyError("");
+      setCustomQty(customQty + 1);
+    });
     customAdd.addEventListener("click", addCustom);
+    customUnitChips.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-custom-unit]");
+      if (!btn) return;
+      setCustomUnit(btn.dataset.customUnit, true);
+    });
+    customQtyInput.addEventListener("change", commitCustomQty);
+    customQtyInput.addEventListener("input", () => {
+      if (customQtyInput.value.trim()) setCustomQtyError("");
+    });
     customNameEl.addEventListener("input", () => {
       if (customNameEl.value.trim()) setCustomError("");
+      autoCustomUnit();
     });
     customNameEl.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
@@ -937,35 +1190,61 @@ const SUPABASE = {
       };
     };
 
-    const detailedText = (order) => {
-      const lines = [
-        "New order from " + order.name + " — 2nd Home Kitchen & Cakes",
-        "Order ref: " + order.ref,
-        "",
-        "Name: " + order.name,
-        "Phone: " + order.phone,
-      ];
-      if (order.email) lines.push("Email: " + order.email);
-      lines.push("Delivery address: " + order.address);
-      if (order.date) lines.push("Date needed: " + prettyDate(order.date));
-      if (order.time) lines.push("Preferred time: " + order.time);
-      lines.push("", "Order:");
-      order.items.forEach((it) =>
-        lines.push(
-          it.unit === "cakes"
-            ? "• " + longUnit(it) + " " + it.name
-            : "• " + longUnit(it) + " — " + it.name
-        )
-      );
+    const MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December",
+    ];
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    const placedStamp = (date) =>
+      date.getDate() + " " + MONTHS[date.getMonth()] + " " + date.getFullYear() +
+      ", " + pad2(date.getHours()) + ":" + pad2(date.getMinutes());
+
+    const neededStamp = (order) => {
+      const date = order.date ? prettyDate(order.date) : "";
+      if (date && order.time) return date + ", " + order.time;
+      return date || order.time || "Not specified";
+    };
+
+    const totalLine = (t) => {
+      const parts = [];
+      if (t.litres) parts.push(t.litres + (t.litres === 1 ? " litre" : " litres"));
+      if (t.pieces) parts.push(t.pieces + " pcs");
+      if (t.trays) parts.push(t.trays + (t.trays === 1 ? " tray" : " trays"));
+      if (t.cakes) parts.push(t.cakes + (t.cakes === 1 ? " cake" : " cakes"));
+      return parts.length ? parts.join(", ") : "0";
+    };
+
+    const itemLine = (it) => qtyLabel(it.qty, it.unit).padEnd(12) + it.name;
+
+    const orderMessage = (order) => {
+      const rows = [];
+      rows.push("2ND HOME KITCHEN & CAKES");
+      rows.push("NEW ORDER");
+      rows.push("Order: " + order.ref);
+      rows.push("Date: " + placedStamp(new Date()));
+      rows.push("");
+      rows.push("Name: " + order.name);
+      rows.push("Phone: " + order.phone);
+      rows.push("Address: " + order.address);
+      rows.push("Needed: " + neededStamp(order));
+      rows.push("");
+      rows.push("QTY".padEnd(12) + "ITEM");
+      order.items.forEach((it) => rows.push(itemLine(it)));
       if (order.customs.length) {
-        lines.push("", "CUSTOM REQUESTS");
-        order.customs.forEach((it) => lines.push("• " + longUnit(it) + " — " + it.name));
+        rows.push("");
+        rows.push("CUSTOM REQUESTS");
+        order.customs.forEach((it) => rows.push(itemLine(it)));
       }
-      const all = [...order.items, ...order.customs];
-      lines.push("", "Total: " + unitsText(sumUnits(all)));
-      if (order.notes) lines.push("", "Notes: " + order.notes);
-      lines.push("", "Please confirm availability, total price and delivery.");
-      return lines.join("\n");
+      if (order.notes) {
+        rows.push("");
+        rows.push("NOTES");
+        rows.push(order.notes);
+      }
+      rows.push("");
+      rows.push("TOTAL: " + totalLine(sumUnits([...order.items, ...order.customs])));
+      rows.push("Price and delivery to be confirmed");
+      return "```\n" + rows.join("\n") + "\n```";
     };
 
     const orderSignature = (order) =>
@@ -1029,14 +1308,14 @@ const SUPABASE = {
       receiptRow.hidden = false;
       if (channel === "whatsapp") {
         window.open(
-          "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(detailedText(order)),
+          "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(orderMessage(order)),
           "_blank",
           "noopener"
         );
         statusEl.textContent =
           "Order " + order.ref + " is ready — WhatsApp should open with the full order. Please press send.";
       } else {
-        const text = detailedText(order);
+        const text = orderMessage(order);
         window.location.href =
           "mailto:" + EMAIL +
           "?subject=" + encodeURIComponent("Order " + order.ref + " — 2nd Home Kitchen & Cakes") +
@@ -1074,17 +1353,30 @@ const SUPABASE = {
       if (card.dataset.protein) {
         const name = card.dataset.name;
         const unit = proteinUnitOf(name);
-        const min = unitMinimum(unit);
+        const min = unitMinimum(name, unit);
         let qty = parseInt(digits, 10);
         if (qty < min) {
           qty = min;
-          setProteinError(name, minimumMessage(unit));
+          setProteinError(name, minimumMessage(min, unit));
         } else {
           setProteinError(name, "");
         }
         unitLines.set(unitKey(name, unit), Math.min(MAX_QTY, qty));
         render();
+        return;
       }
+
+      const name = card.dataset.name;
+      const { unit, min } = firstLimit(name);
+      let qty = parseInt(digits, 10) || min;
+      if (qty < min) {
+        qty = min;
+        setCardAlert(name, minimumMessage(min, unit));
+      } else {
+        setCardAlert(name, "");
+      }
+      selection.set(name, Math.min(MAX_QTY, qty));
+      render();
     };
 
     orderForm.addEventListener("change", (event) => {
@@ -1111,11 +1403,19 @@ const SUPABASE = {
             error.textContent = "";
             error.hidden = true;
           }
+        } else if (card) {
+          setCardAlert(card.dataset.name, "");
+          const minEl = card.querySelector(".dish-min");
+          if (minEl) {
+            minEl.textContent = minLabel(card.dataset.name);
+            minEl.classList.remove("is-error");
+          }
         }
       }
       statusEl.textContent = "";
     });
 
+    setCustomUnit(CUSTOM_UNITS.default, false);
     render();
   })();
 
@@ -1200,7 +1500,7 @@ const SUPABASE = {
     const receiptQty = (qty, unit) => {
       if (unit === "pieces" || unit === "pcs") return qty + (qty === 1 ? " pc" : " pcs");
       if (unit === "trays") return qty + (qty === 1 ? " tray" : " trays");
-      if (unit === "cakes") return qty + " x";
+      if (unit === "cakes") return qty + (qty === 1 ? " cake" : " cakes");
       return qty + " L";
     };
 
@@ -1224,13 +1524,17 @@ const SUPABASE = {
 
     if (customRows.length) {
       const customList = document.getElementById("receiptCustoms");
-      customRows.forEach(([name, qty]) => {
+      customRows.forEach(([name, qty, unit]) => {
         const qtyNum = Math.max(1, parseInt(qty, 10) || 1);
-        litres += qtyNum;
+        const kind = unit || "litres";
+        if (kind === "litres") litres += qtyNum;
+        else if (kind === "pieces" || kind === "pcs") pieces += qtyNum;
+        else if (kind === "trays") trays += qtyNum;
+        else if (kind === "cakes") cakes += qtyNum;
         const li = document.createElement("li");
         const qtyEl = document.createElement("span");
         qtyEl.className = "receipt-qty";
-        qtyEl.textContent = qtyNum + " L";
+        qtyEl.textContent = receiptQty(qtyNum, kind);
         const nameEl = document.createElement("span");
         nameEl.textContent = String(name);
         li.append(qtyEl, nameEl);
