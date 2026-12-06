@@ -51,6 +51,16 @@ ul,ol{margin:0;padding:0;list-style:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
 
 .wrap{width:min(100% - 2.5rem,var(--wrap));margin-inline:auto}
+.announce{background:var(--gold);color:#2A120C;border-bottom:1px solid rgba(64,13,9,.25)}
+.announce-inner{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;
+  gap:.1rem .5rem;padding-block:.72rem;text-align:center;
+}
+.announce strong{
+  font-weight:700;text-transform:uppercase;letter-spacing:.09em;
+  font-size:.88rem;color:var(--wine-deep);
+}
+.announce span{font-weight:600;font-size:.92rem;line-height:1.4;color:#2A120C}
 .skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--burgundy);color:#fff;padding:.7rem 1.1rem;border-radius:0 0 8px 0}
 .skip:focus{left:0}
 
@@ -396,20 +406,6 @@ h1 em{font-style:italic;color:var(--wine);font-variation-settings:"SOFT" 100,"WO
 .order-head h1{color:#FDF7EC;font-size:clamp(2rem,3.6vw,3rem);margin:0 0 .8rem;position:relative}
 .order-head>p{position:relative;max-width:46rem;font-size:.96rem;color:#E2CBB0;margin:0 0 .4rem}
 .order-head .eyebrow{position:relative}
-.order-head .order-bulk{
-  margin:.9rem 0 0;max-width:46rem;position:relative;padding:.7rem .95rem;
-  border-left:3px solid var(--gold-lt);background:rgba(255,255,255,.07);
-  border-radius:0 var(--r-sm) var(--r-sm) 0;
-  font-size:.92rem;line-height:1.5;color:#FDF7EC;
-}
-.order-head .order-bulk strong{font-weight:600;color:#FDF7EC}
-.policy-note{
-  margin:0 0 clamp(1.2rem,2.5vw,1.8rem);max-width:60rem;padding:.75rem 1rem;
-  border-left:3px solid var(--gold);background:rgba(192,139,46,.09);
-  border-radius:0 var(--r-sm) var(--r-sm) 0;
-  font-size:.92rem;line-height:1.5;color:#4A382F;
-}
-.policy-note strong{font-weight:600;color:var(--burgundy)}
 .order-head-contact{margin-top:1rem !important;font-size:.9rem;color:rgba(226,203,176,.85)}
 .order-head-contact a{color:#FDF7EC;font-weight:600;border-bottom:1px solid rgba(227,186,110,.55);white-space:nowrap}
 
@@ -972,7 +968,7 @@ address{font-style:normal;font-size:1rem;color:#4A382F;line-height:1.55;margin-b
   @page{margin:14mm}
   html{scroll-padding-top:0}
   body{background:#fff;color:#000;font-size:12pt}
-  .site-head,.site-foot,.fab,.skip,.receipt-actions,.noscript-note{display:none!important}
+  .site-head,.site-foot,.fab,.skip,.announce,.receipt-actions,.noscript-note{display:none!important}
   .receipt-page{padding:0}
   .wrap{width:100%}
   .receipt-card{
