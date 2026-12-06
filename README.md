@@ -127,6 +127,18 @@ npx serve web -l 4173
 
 No install, no compile, no watch mode. Edit a file and refresh.
 
+### Docker Desktop / WSL Ubuntu
+
+The site also ships as an image: `Dockerfile` copies `web/` into nginx, and `docker-compose.yml` publishes it on port **8090**.
+
+```bash
+docker compose up -d --build     # build and start
+# open http://127.0.0.1:8090/
+docker compose down              # stop
+```
+
+The same commands work inside WSL Ubuntu when Docker Desktop integration is enabled for that distro — Docker sees the project through `/mnt/c/...`. Port 8090 is used because 8080 is occupied by another local container.
+
 ---
 
 ## Editing guide

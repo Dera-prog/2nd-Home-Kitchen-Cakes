@@ -1,0 +1,9 @@
+.git
+.github
+.qoder
+.vercel
+_qa
+scripts
+supabase
+*.qoder.site
+*.md

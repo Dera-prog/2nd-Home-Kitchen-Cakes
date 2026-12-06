@@ -1,0 +1,8 @@
+services:
+  site:
+    build: .
+    image: 2nd-home-kitchen-cakes:local
+    container_name: 2nd-home-kitchen-cakes
+    ports:
+      - "8090:80"
+    restart: unless-stopped
