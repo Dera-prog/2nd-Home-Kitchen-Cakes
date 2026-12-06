@@ -60,6 +60,40 @@ create policy "visitors can add a review"
   );
 
 -- ---------------------------------------------------------------------------
+-- Orders (written by the order page; read in the dashboard only)
+-- ---------------------------------------------------------------------------
+create table if not exists public.orders (
+  ref text primary key,
+  name text not null,
+  phone text not null,
+  email text,
+  address text not null,
+  needed_date text,
+  needed_time text,
+  notes text,
+  items jsonb not null default '[]'::jsonb,
+  customs jsonb not null default '[]'::jsonb,
+  total integer not null default 0,
+  status text not null default 'new'
+);
+
+alter table public.orders enable row level security;
+
+revoke all on public.orders from anon, authenticated;
+grant insert on public.orders to anon, authenticated;
+
+drop policy if exists "visitors can place an order" on public.orders;
+create policy "visitors can place an order"
+  on public.orders for insert
+  to anon, authenticated
+  with check (
+    char_length(btrim(ref)) between 1 and 40
+    and char_length(btrim(name)) between 1 and 80
+    and char_length(btrim(phone)) between 1 and 40
+    and char_length(btrim(address)) between 1 and 300
+  );
+
+-- ---------------------------------------------------------------------------
 -- Menu items (drives the menu page lists; order form stays in markup)
 -- ---------------------------------------------------------------------------
 create table if not exists public.menu_items (

@@ -968,9 +968,63 @@ const SUPABASE = {
       return lines.join("\n");
     };
 
+    const orderSignature = (order) =>
+      JSON.stringify({
+        items: order.items,
+        customs: order.customs,
+        name: order.name,
+        phone: order.phone,
+        email: order.email,
+        address: order.address,
+        date: order.date,
+        time: order.time,
+        notes: order.notes,
+      });
+
+    const sentOrders = new Map();
+
+    const saveOrder = (order) => {
+      fetch(SUPABASE.url + "/rest/v1/orders", {
+        method: "POST",
+        headers: {
+          ...sbHeaders,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          ref: order.ref,
+          name: order.name,
+          phone: order.phone,
+          email: order.email || null,
+          address: order.address,
+          needed_date: order.date || null,
+          needed_time: order.time || null,
+          notes: order.notes || null,
+          items: order.items,
+          customs: order.customs,
+          total: order.count,
+        }),
+        keepalive: true,
+      })
+        .then((res) => {
+          if (!res.ok) {
+            console.error("Order " + order.ref + " was not saved (" + res.status + ")");
+          }
+        })
+        .catch((err) => console.error("Order " + order.ref + " was not saved", err));
+    };
+
     const send = (channel) => {
       if (!validate()) return;
       const order = buildOrder();
+      const signature = orderSignature(order);
+      const savedRef = sentOrders.get(signature);
+      if (savedRef) {
+        order.ref = savedRef;
+      } else {
+        saveOrder(order);
+        sentOrders.set(signature, order.ref);
+      }
       receiptLink.href = receiptUrl(order);
       receiptRow.hidden = false;
       if (channel === "whatsapp") {
