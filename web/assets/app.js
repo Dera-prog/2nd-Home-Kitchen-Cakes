@@ -166,11 +166,41 @@ const SUPABASE = {
     };
     const cards = [...orderForm.querySelectorAll(".dish-card")];
     const selection = new Map();
+    const unitLines = new Map();
+    const activeUnit = new Map();
+    const proteinErrors = new Map();
+    const cake = { shape: "round", size: null, layers: 2, lines: [] };
+    const cakeCard = orderForm.querySelector(".dish-card--cake");
     const customs = [];
     let customSeq = 0;
     let customQty = 1;
     const MAX_QTY = 99;
-    const MIN_LITRES = 1;
+    const MIN_UNITS = 1;
+
+    /* Cake shapes, inch/sheet sizes and serving guide — edit this list. */
+    const CAKE = {
+      inchSizes: [
+        { label: '6"', servings: [8, 14] },
+        { label: '8"', servings: [16, 24] },
+        { label: '10"', servings: [28, 38] },
+        { label: '12"', servings: [40, 56] },
+        { label: '14"', servings: [60, 80] },
+        { label: '16"', servings: [80, "100+"] },
+      ],
+      sheetSizes: [
+        { label: "Quarter sheet", detail: "9x13 in", servings: [20, 30] },
+        { label: "Half sheet", detail: "11x15 or 12x18 in", servings: [40, 60] },
+        { label: "Full sheet", detail: "18x24 in", servings: [80, "100+"] },
+      ],
+      squareNote: "Serves about 25% more than a round cake of the same size.",
+      note: "Servings vary with how the cake is cut. We'll confirm the size and layers with you.",
+    };
+
+    /* Protein minimum and note — edit these. */
+    const PROTEIN = {
+      minPcs: 10,
+      note: "Minimum order: 10 pieces and above. A tray holds 10 pieces or more.",
+    };
 
     const countEl = document.getElementById("orderCount");
     const countLabelEl = document.getElementById("orderCountLabel");
@@ -194,26 +224,41 @@ const SUPABASE = {
     const customAdd = document.getElementById("customAdd");
     const customListEl = document.getElementById("customList");
 
+    const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
     const unitsText = (t) => {
       const parts = [];
-      if (t.litres) parts.push(t.litres + (t.litres === 1 ? " litre" : " litres"));
-      if (t.pieces) parts.push(t.pieces + (t.pieces === 1 ? " piece" : " pieces"));
+      if (t.litres) parts.push(plural(t.litres, "litre", "litres"));
+      if (t.pieces) parts.push(plural(t.pieces, "piece", "pieces"));
+      if (t.trays) parts.push(plural(t.trays, "tray", "trays"));
+      if (t.cakes) parts.push(plural(t.cakes, "cake", "cakes"));
       return parts.length ? parts.join(" + ") : "0";
     };
-
-    const shortUnit = (it) =>
-      it.qty + (it.unit === "pieces" ? (it.qty === 1 ? " pc" : " pcs") : " L");
 
     const unitsTextShort = (t) => {
       const parts = [];
       if (t.litres) parts.push(t.litres + " L");
       if (t.pieces) parts.push(t.pieces + (t.pieces === 1 ? " pc" : " pcs"));
+      if (t.trays) parts.push(plural(t.trays, "tray", "trays"));
+      if (t.cakes) parts.push(plural(t.cakes, "cake", "cakes"));
       return parts.length ? parts.join(" + ") : "0";
     };
 
+    const shortUnit = (it) => {
+      if (it.unit === "litres") return it.qty + " L";
+      if (it.unit === "pieces" || it.unit === "pcs") return it.qty + (it.qty === 1 ? " pc" : " pcs");
+      if (it.unit === "trays") return plural(it.qty, "tray", "trays");
+      if (it.unit === "cakes") return it.qty + " x";
+      return String(it.qty);
+    };
+
     const longUnit = (it) => {
-      if (it.unit !== "pieces") return it.qty + " L";
-      return it.qty + (it.qty === 1 ? " piece" : " pieces");
+      if (it.unit === "litres") return it.qty + " L";
+      if (it.unit === "pieces") return plural(it.qty, "piece", "pieces");
+      if (it.unit === "pcs") return it.qty + (it.qty === 1 ? " pc" : " pcs");
+      if (it.unit === "trays") return plural(it.qty, "tray", "trays");
+      if (it.unit === "cakes") return it.qty + " x";
+      return String(it.qty);
     };
 
     const setCounts = (countNode, labelNode, t) => {
@@ -233,38 +278,60 @@ const SUPABASE = {
 
     const unitOf = (card) => (card.dataset.unit === "pieces" ? "pieces" : "litres");
 
-    const sizes = new Map();
-    const sized = (card) => Boolean(card.querySelector(".size-picker"));
+    const cakeKey = (line) => [line.shape, line.size, line.layers].join("|");
 
-    const itemName = (card) =>
-      sized(card)
-        ? card.dataset.name + " (size " + (sizes.get(card.dataset.name) || "M") + ")"
-        : card.dataset.name;
+    const cakeLineName = (line) =>
+      line.shape === "sheet"
+        ? "Celebration cake, " + line.size.toLowerCase()
+        : "Celebration cake, " + line.shape + " " + line.size + " (" + line.layers + " layers)";
 
-    const menuItems = () =>
-      cards
-        .filter((card) => selection.has(card.dataset.name))
-        .map((card) => ({
-          name: itemName(card),
-          qty: selection.get(card.dataset.name),
-          unit: unitOf(card),
-        }));
+    const menuItems = () => {
+      const out = [];
+      cards.forEach((card) => {
+        if (card === cakeCard) {
+          cake.lines.forEach((line) =>
+            out.push({ name: cakeLineName(line), qty: line.qty, unit: "cakes" })
+          );
+          return;
+        }
+        if (card.dataset.protein) {
+          ["pcs", "trays"].forEach((unit) => {
+            const qty = unitLines.get(card.dataset.name + "|" + unit);
+            if (qty) out.push({ name: card.dataset.name, qty: qty, unit: unit });
+          });
+          return;
+        }
+        if (selection.has(card.dataset.name)) {
+          out.push({
+            name: card.dataset.name,
+            qty: selection.get(card.dataset.name),
+            unit: unitOf(card),
+          });
+        }
+      });
+      return out;
+    };
 
     const customItems = () =>
       customs.map((entry) => ({ name: entry.name, qty: entry.qty, unit: "litres" }));
 
     const items = () => [...menuItems(), ...customItems()];
 
-    const totals = () => {
-      const chosen = items();
-      return {
-        units: chosen.reduce((n, it) => n + it.qty, 0),
-        litres: chosen.filter((it) => it.unit === "litres").reduce((n, it) => n + it.qty, 0),
-        pieces: chosen.filter((it) => it.unit === "pieces").reduce((n, it) => n + it.qty, 0),
-      };
+    const sumUnits = (list) => {
+      const t = { litres: 0, pieces: 0, trays: 0, cakes: 0, count: 0 };
+      list.forEach((it) => {
+        t.count += it.qty;
+        if (it.unit === "litres") t.litres += it.qty;
+        else if (it.unit === "pieces" || it.unit === "pcs") t.pieces += it.qty;
+        else if (it.unit === "trays") t.trays += it.qty;
+        else if (it.unit === "cakes") t.cakes += it.qty;
+      });
+      return t;
     };
 
-    const totalItems = () => totals().units;
+    const totals = () => sumUnits(items());
+
+    const totalItems = () => totals().count;
 
     const setCustomQty = (qty) => {
       customQty = Math.max(1, Math.min(MAX_QTY, qty));
@@ -351,18 +418,211 @@ const SUPABASE = {
       });
     };
 
+    const cakeSizes = () => (cake.shape === "sheet" ? CAKE.sheetSizes : CAKE.inchSizes);
+
+    const servingText = () => {
+      const size = cakeSizes().find((entry) => entry.label === cake.size);
+      if (!size) return "";
+      return "About " + size.servings[0] + " to " + size.servings[1] + " servings";
+    };
+
+    let cakeChipShape = null;
+
+    const renderSizeChips = () => {
+      if (cakeChipShape === cake.shape) return;
+      cakeChipShape = cake.shape;
+      const wrap = document.getElementById("cakeSizeChips");
+      wrap.textContent = "";
+      cakeSizes().forEach((size) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-chip" + (size.detail ? " option-chip--stacked" : "");
+        btn.dataset.size = size.label;
+        btn.setAttribute("aria-pressed", "false");
+        const main = document.createElement("span");
+        main.className = "chip-main";
+        main.textContent = size.label;
+        btn.appendChild(main);
+        if (size.detail) {
+          const sub = document.createElement("span");
+          sub.className = "chip-sub";
+          sub.textContent = size.detail;
+          btn.appendChild(sub);
+          btn.setAttribute("aria-label", size.label + ", " + size.detail);
+        }
+        wrap.appendChild(btn);
+      });
+    };
+
+    const makeStepBtn = (attr, delta, label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "step-btn";
+      btn.dataset[attr] = String(delta);
+      btn.setAttribute("aria-label", label);
+      btn.textContent = delta < 0 ? "−" : "+";
+      return btn;
+    };
+
+    const cakeLinesEl = document.getElementById("cakeLines");
+    const cakeEmptyEl = document.getElementById("cakeEmpty");
+    const cakeServingEl = document.getElementById("cakeServing");
+    const cakeNoteEl = document.getElementById("cakeServingNote");
+
+    const renderCake = () => {
+      if (!cakeCard) return;
+      renderSizeChips();
+      cakeCard.querySelectorAll("[data-shape]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.shape === cake.shape));
+      });
+      cakeCard.querySelectorAll("[data-size]").forEach((btn) => {
+        const inOrder = cake.lines.some(
+          (line) => line.shape === cake.shape && line.size === btn.dataset.size
+        );
+        btn.setAttribute("aria-pressed", String(inOrder));
+      });
+      document.getElementById("cakeLayersGroup").hidden = cake.shape === "sheet";
+      cakeCard.querySelectorAll("[data-layers]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(Number(btn.dataset.layers) === cake.layers));
+      });
+      const serving = servingText();
+      cakeServingEl.textContent = serving;
+      cakeServingEl.hidden = !serving;
+      cakeNoteEl.textContent = (cake.shape === "square" ? CAKE.squareNote + " " : "") + CAKE.note;
+      cakeCard.classList.toggle("is-selected", cake.lines.length > 0);
+
+      cakeLinesEl.textContent = "";
+      cake.lines.forEach((line) => {
+        const label = cakeLineName(line);
+        const li = document.createElement("li");
+        li.className = "cake-line";
+        li.dataset.key = cakeKey(line);
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "cake-line-name";
+        nameEl.textContent = label;
+
+        const stepper = document.createElement("div");
+        stepper.className = "qty-stepper";
+        const minus = makeStepBtn("step", -1, "Remove one cake from " + label);
+        minus.disabled = line.qty <= 1;
+        const input = document.createElement("input");
+        input.className = "qty-input";
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.pattern = "[0-9]*";
+        input.maxLength = 2;
+        input.value = String(line.qty);
+        input.setAttribute("aria-label", "Quantity for " + label);
+        const unitEl = document.createElement("span");
+        unitEl.className = "qty-unit";
+        unitEl.textContent = line.qty === 1 ? "cake" : "cakes";
+        const plus = makeStepBtn("step", 1, "Add another cake to " + label);
+        plus.disabled = line.qty >= MAX_QTY;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "line-remove";
+        remove.setAttribute("aria-label", "Remove " + label + " from your order");
+        remove.textContent = "×";
+        stepper.append(minus, input, unitEl, plus, remove);
+
+        li.append(nameEl, stepper);
+        cakeLinesEl.appendChild(li);
+      });
+      cakeEmptyEl.hidden = cake.lines.length > 0;
+    };
+
+    const unitKey = (name, unit) => name + "|" + unit;
+
+    const proteinUnitOf = (name) => activeUnit.get(name) || "pcs";
+
+    const unitChipValue = (btn) => (btn.dataset.unit === "tray" ? "trays" : "pcs");
+
+    const setProteinError = (name, message) => {
+      if (message) proteinErrors.set(name, message);
+      else proteinErrors.delete(name);
+    };
+
+    const unitMinimum = (unit) => (unit === "trays" ? 1 : PROTEIN.minPcs);
+
+    const minimumMessage = (unit) =>
+      unit === "trays"
+        ? "Minimum order is 1 tray."
+        : "Minimum order is " + PROTEIN.minPcs + " pieces.";
+
+    const renderProtein = (card) => {
+      const name = card.dataset.name;
+      const unit = proteinUnitOf(name);
+      const key = unitKey(name, unit);
+      const hasLine = unitLines.has(key);
+      const qty = hasLine ? unitLines.get(key) : 0;
+      const min = unitMinimum(unit);
+      const anyLine =
+        unitLines.has(unitKey(name, "pcs")) || unitLines.has(unitKey(name, "trays"));
+      const editor = card.querySelector(".unit-editor");
+
+      card.classList.toggle("is-selected", anyLine);
+      card.querySelector(".dish-add").hidden = anyLine;
+      editor.hidden = !anyLine;
+
+      card.querySelectorAll("[data-unit]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(unitChipValue(btn) === unit));
+      });
+
+      const input = editor.querySelector(".qty-input");
+      input.value = hasLine ? String(qty) : "";
+      input.placeholder = String(min);
+      input.setAttribute(
+        "aria-label",
+        (unit === "trays" ? "Number of trays" : "Number of pieces") + " of " + name
+      );
+
+      const shown = hasLine ? qty : min;
+      editor.querySelector(".qty-unit").textContent =
+        unit === "trays" ? (shown === 1 ? "tray" : "trays") : "pcs";
+
+      const minus = editor.querySelector('[data-unit-step="-1"]');
+      const plus = editor.querySelector('[data-unit-step="1"]');
+      minus.disabled = false;
+      plus.disabled = hasLine && qty >= MAX_QTY;
+      minus.setAttribute(
+        "aria-label",
+        "Remove one " + (unit === "trays" ? "tray" : "piece") + " of " + name
+      );
+      plus.setAttribute(
+        "aria-label",
+        "Add one " + (unit === "trays" ? "tray" : "piece") + " of " + name
+      );
+
+      const remove = editor.querySelector(".line-remove");
+      remove.hidden = !hasLine;
+      remove.setAttribute(
+        "aria-label",
+        "Remove " + name + " (" + (unit === "trays" ? "trays" : "pieces") + ") from your order"
+      );
+
+      editor.querySelector(".unit-note").textContent = PROTEIN.note;
+
+      const error = editor.querySelector(".unit-error");
+      const message = proteinErrors.get(name) || "";
+      error.textContent = message;
+      error.hidden = !message;
+    };
+
     const render = () => {
       cards.forEach((card) => {
+        if (card === cakeCard) {
+          renderCake();
+          return;
+        }
+        if (card.dataset.protein) {
+          renderProtein(card);
+          return;
+        }
         const qty = selection.get(card.dataset.name) || 0;
         card.classList.toggle("is-selected", qty > 0);
         const addBtn = card.querySelector(".dish-add");
         if (addBtn) addBtn.hidden = qty > 0;
-        if (sized(card)) {
-          const chosenSize = qty > 0 ? sizes.get(card.dataset.name) || "M" : "";
-          card.querySelectorAll(".size-btn").forEach((btn) => {
-            btn.setAttribute("aria-pressed", String(btn.dataset.size === chosenSize));
-          });
-        }
         const stepper = card.querySelector(".dish-stepper");
         stepper.hidden = qty === 0;
         if (qty > 0) {
@@ -392,7 +652,7 @@ const SUPABASE = {
       setCounts(reviewCountEl, reviewCountLabelEl, t);
 
       reviewButtons.forEach((btn) => {
-        btn.disabled = t.units < MIN_LITRES;
+        btn.disabled = t.count < MIN_UNITS;
       });
     };
 
@@ -408,23 +668,130 @@ const SUPABASE = {
       render();
     };
 
+    const addCakeLine = () => {
+      if (!cake.size) return;
+      const line = {
+        shape: cake.shape,
+        size: cake.size,
+        layers: cake.shape === "sheet" ? null : cake.layers,
+        qty: 1,
+      };
+      if (!cake.lines.some((entry) => cakeKey(entry) === cakeKey(line))) cake.lines.push(line);
+    };
+
+    const stepCakeLine = (key, delta) => {
+      const index = cake.lines.findIndex((line) => cakeKey(line) === key);
+      if (index < 0) return;
+      const line = cake.lines[index];
+      line.qty = Math.min(MAX_QTY, Math.max(1, line.qty + delta));
+      render();
+    };
+
+    const addUnitLine = (name) => {
+      const unit = proteinUnitOf(name);
+      unitLines.set(unitKey(name, unit), unitMinimum(unit));
+      setProteinError(name, "");
+      render();
+    };
+
+    const stepUnit = (name, delta) => {
+      const unit = proteinUnitOf(name);
+      const key = unitKey(name, unit);
+      const min = unitMinimum(unit);
+      if (!unitLines.has(key)) {
+        unitLines.set(key, min);
+        setProteinError(name, "");
+        render();
+        return;
+      }
+      const qty = unitLines.get(key);
+      if (delta < 0 && qty <= min) {
+        setProteinError(name, minimumMessage(unit));
+        render();
+        return;
+      }
+      unitLines.set(key, Math.min(MAX_QTY, qty + delta));
+      setProteinError(name, "");
+      render();
+    };
+
+    const removeUnit = (name) => {
+      unitLines.delete(unitKey(name, proteinUnitOf(name)));
+      if (!unitLines.has(unitKey(name, "pcs")) && !unitLines.has(unitKey(name, "trays"))) {
+        activeUnit.delete(name);
+      }
+      setProteinError(name, "");
+      render();
+    };
+
     orderForm.addEventListener("click", (event) => {
       const card = event.target.closest(".dish-card");
       if (!card) return;
       const name = card.dataset.name;
+
+      if (card === cakeCard) {
+        const shapeBtn = event.target.closest("[data-shape]");
+        if (shapeBtn) {
+          cake.shape = shapeBtn.dataset.shape;
+          cake.size = null;
+          render();
+          return;
+        }
+        const sizeBtn = event.target.closest("[data-size]");
+        if (sizeBtn) {
+          cake.size = sizeBtn.dataset.size;
+          addCakeLine();
+          render();
+          return;
+        }
+        const layerBtn = event.target.closest("[data-layers]");
+        if (layerBtn) {
+          cake.layers = Number(layerBtn.dataset.layers);
+          render();
+          return;
+        }
+        const lineEl = event.target.closest(".cake-line");
+        if (lineEl) {
+          const step = event.target.closest("[data-step]");
+          if (step) {
+            stepCakeLine(lineEl.dataset.key, Number(step.dataset.step));
+            return;
+          }
+          if (event.target.closest(".line-remove")) {
+            const key = lineEl.dataset.key;
+            cake.lines = cake.lines.filter((line) => cakeKey(line) !== key);
+            render();
+          }
+        }
+        return;
+      }
+
+      if (card.dataset.protein) {
+        const unitBtn = event.target.closest("[data-unit]");
+        if (unitBtn) {
+          activeUnit.set(name, unitChipValue(unitBtn));
+          setProteinError(name, "");
+          render();
+          return;
+        }
+        const stepBtn = event.target.closest("[data-unit-step]");
+        if (stepBtn) {
+          stepUnit(name, Number(stepBtn.dataset.unitStep));
+          return;
+        }
+        if (event.target.closest(".line-remove")) {
+          removeUnit(name);
+          return;
+        }
+        if (event.target.closest(".dish-add")) addUnitLine(name);
+        return;
+      }
+
       const stepBtn = event.target.closest(".step-btn");
       if (stepBtn) {
         setQty(name, (selection.get(name) || 0) + Number(stepBtn.dataset.step));
         return;
       }
-      const sizeBtn = event.target.closest(".size-btn");
-      if (sizeBtn) {
-        sizes.set(name, sizeBtn.dataset.size);
-        if (!selection.has(name)) selection.set(name, 1);
-        render();
-        return;
-      }
-      if (sized(card)) return;
       if (event.target.closest(".dish-add") || !selection.has(name)) addDish(card);
     });
 
@@ -478,7 +845,7 @@ const SUPABASE = {
     };
 
     const showReview = () => {
-      if (totalItems() < MIN_LITRES) return;
+      if (totalItems() < MIN_UNITS) return;
       stepMenu.hidden = true;
       stepReview.hidden = false;
       document.body.classList.add("order-reviewing");
@@ -535,9 +902,9 @@ const SUPABASE = {
       );
       if (!emailOk && !firstBad) firstBad = fields.email;
 
-      if (totalItems() < MIN_LITRES) {
+      if (totalItems() < MIN_UNITS) {
         statusEl.textContent =
-          "The minimum order is " + MIN_LITRES + " litre. Please add at least " + MIN_LITRES + " litre.";
+          "Please add at least one dish to your order before sending it.";
         statusEl.classList.remove("is-ok");
         showMenu();
         return false;
@@ -583,20 +950,19 @@ const SUPABASE = {
       if (order.date) lines.push("Date needed: " + prettyDate(order.date));
       if (order.time) lines.push("Preferred time: " + order.time);
       lines.push("", "Order:");
-      order.items.forEach((it) => lines.push("• " + longUnit(it) + " — " + it.name));
+      order.items.forEach((it) =>
+        lines.push(
+          it.unit === "cakes"
+            ? "• " + longUnit(it) + " " + it.name
+            : "• " + longUnit(it) + " — " + it.name
+        )
+      );
       if (order.customs.length) {
         lines.push("", "CUSTOM REQUESTS");
         order.customs.forEach((it) => lines.push("• " + longUnit(it) + " — " + it.name));
       }
       const all = [...order.items, ...order.customs];
-      lines.push(
-        "",
-        "Total: " +
-          unitsText({
-            litres: all.filter((it) => it.unit !== "pieces").reduce((n, it) => n + it.qty, 0),
-            pieces: all.filter((it) => it.unit === "pieces").reduce((n, it) => n + it.qty, 0),
-          })
-      );
+      lines.push("", "Total: " + unitsText(sumUnits(all)));
       if (order.notes) lines.push("", "Notes: " + order.notes);
       lines.push("", "Please confirm availability, total price and delivery.");
       return lines.join("\n");
@@ -630,10 +996,69 @@ const SUPABASE = {
     document.getElementById("waOrder").addEventListener("click", () => send("whatsapp"));
     document.getElementById("mailOrder").addEventListener("click", () => send("email"));
 
+    const commitQty = (input) => {
+      const card = input.closest(".dish-card");
+      if (!card) return;
+      const digits = input.value.replace(/\D/g, "");
+      if (!digits) {
+        render();
+        return;
+      }
+
+      if (card === cakeCard) {
+        const lineEl = input.closest(".cake-line");
+        if (!lineEl) return;
+        const index = cake.lines.findIndex((line) => cakeKey(line) === lineEl.dataset.key);
+        if (index < 0) return;
+        let qty = parseInt(digits, 10);
+        if (!qty || qty < 1) qty = 1;
+        cake.lines[index].qty = Math.min(MAX_QTY, qty);
+        render();
+        return;
+      }
+
+      if (card.dataset.protein) {
+        const name = card.dataset.name;
+        const unit = proteinUnitOf(name);
+        const min = unitMinimum(unit);
+        let qty = parseInt(digits, 10);
+        if (qty < min) {
+          qty = min;
+          setProteinError(name, minimumMessage(unit));
+        } else {
+          setProteinError(name, "");
+        }
+        unitLines.set(unitKey(name, unit), Math.min(MAX_QTY, qty));
+        render();
+      }
+    };
+
+    orderForm.addEventListener("change", (event) => {
+      if (event.target.classList.contains("qty-input")) commitQty(event.target);
+    });
+
+    orderForm.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.target.classList.contains("qty-input")) {
+        event.preventDefault();
+        event.target.blur();
+      }
+    });
+
     orderForm.addEventListener("input", (event) => {
       Object.keys(fields).forEach((key) => {
         if (fields[key] === event.target) setFieldError(key, "");
       });
+      if (event.target.classList.contains("qty-input")) {
+        const card = event.target.closest(".dish-card");
+        if (card && card.dataset.protein) {
+          proteinErrors.delete(card.dataset.name);
+          const error = card.querySelector(".unit-error");
+          if (error) {
+            error.textContent = "";
+            error.hidden = true;
+          }
+        }
+      }
       statusEl.textContent = "";
     });
 
@@ -715,15 +1140,27 @@ const SUPABASE = {
     const list = document.getElementById("receiptItems");
     let litres = 0;
     let pieces = 0;
+    let trays = 0;
+    let cakes = 0;
+
+    const receiptQty = (qty, unit) => {
+      if (unit === "pieces" || unit === "pcs") return qty + (qty === 1 ? " pc" : " pcs");
+      if (unit === "trays") return qty + (qty === 1 ? " tray" : " trays");
+      if (unit === "cakes") return qty + " x";
+      return qty + " L";
+    };
+
     menuRows.forEach(([name, qty, unit]) => {
       const qtyNum = Math.max(1, parseInt(qty, 10) || 1);
-      const isPiece = unit === "pieces";
-      if (isPiece) pieces += qtyNum;
-      else litres += qtyNum;
+      const kind = unit || "litres";
+      if (kind === "litres") litres += qtyNum;
+      else if (kind === "pieces" || kind === "pcs") pieces += qtyNum;
+      else if (kind === "trays") trays += qtyNum;
+      else if (kind === "cakes") cakes += qtyNum;
       const li = document.createElement("li");
       const qtyEl = document.createElement("span");
       qtyEl.className = "receipt-qty";
-      qtyEl.textContent = qtyNum + (isPiece ? (qtyNum === 1 ? " pc" : " pcs") : " L");
+      qtyEl.textContent = receiptQty(qtyNum, kind);
       const nameEl = document.createElement("span");
       nameEl.textContent = String(name);
       li.append(qtyEl, nameEl);
@@ -753,6 +1190,8 @@ const SUPABASE = {
       [
         litres ? litres + (litres === 1 ? " litre" : " litres") : "",
         pieces ? pieces + (pieces === 1 ? " piece" : " pieces") : "",
+        trays ? trays + (trays === 1 ? " tray" : " trays") : "",
+        cakes ? cakes + (cakes === 1 ? " cake" : " cakes") : "",
       ]
         .filter(Boolean)
         .join(" + ") || "0"

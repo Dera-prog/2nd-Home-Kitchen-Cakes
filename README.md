@@ -45,9 +45,9 @@ The header button on every page except the planner reads **"Order now"** and ope
 
 | Section | Content |
 | --- | --- |
-| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts; each with a −/+ stepper (1–99) in litres for rice, soups and mains, and in pieces for swallow, small chops, pastries and cakes; the celebration cake is chosen in sizes S, M and L. The minimum order is 1 litre, or 1 piece for items counted in pieces |
+| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts. Rice, soups and mains use a −/+ stepper (1–99) in litres; swallow, small chops and pastries use pieces. Protein dishes and the chicken wrap switch between **Pcs** (minimum 10) and **Tray** (minimum 1), and both units can be ordered as separate lines. The celebration cake is built by **shape** (round, square or sheet), **size** and **layers** (2 or 3; sheet has no layers), with a serving guide per size; each chosen size is its own line with a −/+ stepper and editable number (1–99), shown as "2 cakes" |
 | Delivery | Organisation or name, phone, email, address (required), date needed, preferred time |
-| Summary | Live list of selected dishes and a mixed total such as "1 litre + 3 pieces"; price is confirmed by the kitchen before payment |
+| Summary | Live list of selected dishes and a mixed total such as "1 litre + 3 pieces + 1 tray + 2 cakes"; price is confirmed by the kitchen before payment |
 | Notes | Free-text dietary needs or instructions |
 
 Each order gets a client-side reference (`2HK-YYMMDD-XXXX`) written into the message subject and body, so the kitchen can quote against it. The WhatsApp message is the full written order — customer contact, delivery details, every dish with its quantity and unit, any custom requests, the mixed total and notes — so the kitchen never has to open a link to see what to cook. Email uses the same text. After sending, the page offers an "Open printable receipt" link to `receipt.html`, which rebuilds the order from the URL hash. Nothing is stored and no payment is taken on the site; the visitor presses send inside WhatsApp or their email client.

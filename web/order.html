@@ -77,7 +77,7 @@
       <p class="eyebrow eyebrow--light"><span class="rule"></span> Order online</p>
       <h1>Place your order.</h1>
       <p>Tap the dishes you want, set the quantities, then review your order before sending it to our kitchen on WhatsApp. We confirm availability, total price and delivery time before any payment.</p>
-      <div class="bulk-note bulk-note--dark"><strong>Bulk orders only</strong> — orders are accepted in larger quantities. Quantities are in litres for rice, soups and mains, and in pieces for swallow, small chops, pastries and cakes.</div>
+      <div class="bulk-note bulk-note--dark"><strong>Bulk orders only</strong> — orders are accepted in larger quantities. Rice, soups and mains are ordered in litres; swallow, small chops and pastries in pieces; proteins in pieces or trays; cakes by shape, size and layers.</div>
       <p class="order-head-contact">Prefer to talk it through? <a href="tel:+2348025239338">+234 802 523 9338</a></p>
     </header>
 
@@ -93,7 +93,7 @@
               <a class="order-chip" href="#sec-small-chops" aria-current="false">Small chops</a>
               <a class="order-chip" href="#sec-cakes" aria-current="false">Cakes</a>
             </nav>
-            <p class="order-min micro">Minimum order: <strong>1 litre</strong> for rice, soups and mains, or 1 piece for swallow, small chops, pastries and cakes.</p>
+            <p class="order-min micro"><strong>Minimums:</strong> 1 litre for rice, soups and mains; 1 piece for swallow, small chops and pastries; 10 pieces or 1 tray for proteins; 1 cake.</p>
 
             <section class="menu-section" id="sec-breakfast">
               <h2>Breakfast</h2>
@@ -148,14 +148,26 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Chicken wrap with grilled chicken and vegetables">
+                <article class="dish-card dish-card--units" data-name="Chicken wrap with grilled chicken and vegetables" data-protein="true">
                   <h3 class="dish-name">Chicken wrap with grilled chicken and vegetables</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add chicken wrap">Add</button>
-                    <div class="dish-stepper" hidden>
-                      <button class="step-btn" type="button" data-step="-1" aria-label="Remove chicken wrap">−</button>
-                      <span class="step-count">1</span>
-                      <button class="step-btn" type="button" data-step="1" aria-label="Add one chicken wrap">+</button>
+                    <div class="unit-editor" hidden>
+                      <div class="unit-controls">
+                        <div class="chip-row" role="group" aria-label="Order chicken wrap by">
+                          <button class="option-chip" type="button" data-unit="pcs" aria-pressed="true">Pcs</button>
+                          <button class="option-chip" type="button" data-unit="tray" aria-pressed="false">Tray</button>
+                        </div>
+                        <div class="qty-stepper">
+                          <button class="step-btn" type="button" data-unit-step="-1" aria-label="Remove one from your order">−</button>
+                          <input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" value="10" aria-label="Quantity in pieces">
+                          <span class="qty-unit">pcs</span>
+                          <button class="step-btn" type="button" data-unit-step="1" aria-label="Add one">+</button>
+                          <button class="line-remove" type="button" aria-label="Remove chicken wrap from your order">×</button>
+                        </div>
+                      </div>
+                      <p class="unit-note"></p>
+                      <p class="unit-error" role="alert" hidden></p>
                     </div>
                   </div>
                 </article>
@@ -303,14 +315,26 @@
             <section class="menu-section" id="sec-dinner">
               <h2>Dinner</h2>
               <div class="dish-grid">
-                <article class="dish-card" data-name="Grilled chicken with seasoned potatoes">
+                <article class="dish-card dish-card--units" data-name="Grilled chicken with seasoned potatoes" data-protein="true">
                   <h3 class="dish-name">Grilled chicken with seasoned potatoes</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add grilled chicken">Add</button>
-                    <div class="dish-stepper" hidden>
-                      <button class="step-btn" type="button" data-step="-1" aria-label="Remove grilled chicken">−</button>
-                      <span class="step-count">1</span>
-                      <button class="step-btn" type="button" data-step="1" aria-label="Add one grilled chicken">+</button>
+                    <div class="unit-editor" hidden>
+                      <div class="unit-controls">
+                        <div class="chip-row" role="group" aria-label="Order grilled chicken by">
+                          <button class="option-chip" type="button" data-unit="pcs" aria-pressed="true">Pcs</button>
+                          <button class="option-chip" type="button" data-unit="tray" aria-pressed="false">Tray</button>
+                        </div>
+                        <div class="qty-stepper">
+                          <button class="step-btn" type="button" data-unit-step="-1" aria-label="Remove one from your order">−</button>
+                          <input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" value="10" aria-label="Quantity in pieces">
+                          <span class="qty-unit">pcs</span>
+                          <button class="step-btn" type="button" data-unit-step="1" aria-label="Add one">+</button>
+                          <button class="line-remove" type="button" aria-label="Remove grilled chicken from your order">×</button>
+                        </div>
+                      </div>
+                      <p class="unit-note"></p>
+                      <p class="unit-error" role="alert" hidden></p>
                     </div>
                   </div>
                 </article>
@@ -325,14 +349,26 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Grilled fish with accompanying sides">
+                <article class="dish-card dish-card--units" data-name="Grilled fish with accompanying sides" data-protein="true">
                   <h3 class="dish-name">Grilled fish with accompanying sides</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add grilled fish">Add</button>
-                    <div class="dish-stepper" hidden>
-                      <button class="step-btn" type="button" data-step="-1" aria-label="Remove grilled fish">−</button>
-                      <span class="step-count">1</span>
-                      <button class="step-btn" type="button" data-step="1" aria-label="Add one grilled fish">+</button>
+                    <div class="unit-editor" hidden>
+                      <div class="unit-controls">
+                        <div class="chip-row" role="group" aria-label="Order grilled fish by">
+                          <button class="option-chip" type="button" data-unit="pcs" aria-pressed="true">Pcs</button>
+                          <button class="option-chip" type="button" data-unit="tray" aria-pressed="false">Tray</button>
+                        </div>
+                        <div class="qty-stepper">
+                          <button class="step-btn" type="button" data-unit-step="-1" aria-label="Remove one from your order">−</button>
+                          <input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" value="10" aria-label="Quantity in pieces">
+                          <span class="qty-unit">pcs</span>
+                          <button class="step-btn" type="button" data-unit-step="1" aria-label="Add one">+</button>
+                          <button class="line-remove" type="button" aria-label="Remove grilled fish from your order">×</button>
+                        </div>
+                      </div>
+                      <p class="unit-note"></p>
+                      <p class="unit-error" role="alert" hidden></p>
                     </div>
                   </div>
                 </article>
@@ -414,20 +450,32 @@
             <section class="menu-section" id="sec-cakes">
               <h2>Cakes &amp; desserts</h2>
               <div class="dish-grid">
-                <article class="dish-card dish-card--sized" data-name="Celebration cake" data-unit="pieces">
-                  <h3 class="dish-name">Celebration cake — choose a size (S, M or L); add flavour and message in the notes</h3>
-                  <div class="dish-actions">
-                    <div class="size-picker" role="group" aria-label="Celebration cake size">
-                      <button class="size-btn" type="button" data-size="S" aria-pressed="false" aria-label="Celebration cake, size S">S</button>
-                      <button class="size-btn" type="button" data-size="M" aria-pressed="false" aria-label="Celebration cake, size M">M</button>
-                      <button class="size-btn" type="button" data-size="L" aria-pressed="false" aria-label="Celebration cake, size L">L</button>
-                    </div>
-                    <div class="dish-stepper" hidden>
-                      <button class="step-btn" type="button" data-step="-1" aria-label="Remove celebration cake">−</button>
-                      <span class="step-count">1 pc</span>
-                      <button class="step-btn" type="button" data-step="1" aria-label="Add another celebration cake">+</button>
+                <article class="dish-card dish-card--cake" data-name="Celebration cake">
+                  <h3 class="dish-name">Celebration cake</h3>
+                  <p class="cake-sub">Choose the shape, size and layers. Add the flavour and the message for the cake in the notes.</p>
+                  <div class="cake-group">
+                    <p class="cake-label" id="cakeShapeLabel">Shape</p>
+                    <div class="chip-row" role="group" aria-labelledby="cakeShapeLabel" id="cakeShapeChips">
+                      <button class="option-chip" type="button" data-shape="round" aria-pressed="true">Round</button>
+                      <button class="option-chip" type="button" data-shape="square" aria-pressed="false">Square</button>
+                      <button class="option-chip" type="button" data-shape="sheet" aria-pressed="false">Sheet</button>
                     </div>
                   </div>
+                  <div class="cake-group">
+                    <p class="cake-label" id="cakeSizeLabel">Size</p>
+                    <div class="chip-row" role="group" aria-labelledby="cakeSizeLabel" id="cakeSizeChips"></div>
+                  </div>
+                  <p class="cake-serving" id="cakeServing" hidden></p>
+                  <div class="cake-group" id="cakeLayersGroup">
+                    <p class="cake-label" id="cakeLayersLabel">Layers</p>
+                    <div class="chip-row" role="group" aria-labelledby="cakeLayersLabel">
+                      <button class="option-chip" type="button" data-layers="2" aria-pressed="true">2 layers</button>
+                      <button class="option-chip" type="button" data-layers="3" aria-pressed="false">3 layers</button>
+                    </div>
+                  </div>
+                  <p class="cake-note" id="cakeServingNote"></p>
+                  <ul class="cake-lines" id="cakeLines"></ul>
+                  <p class="cake-empty" id="cakeEmpty">Tap a size to add a cake to your order.</p>
                 </article>
                 <article class="dish-card" data-name="Pastries and desserts selection" data-unit="pieces">
                   <h3 class="dish-name">Pastries and desserts selection</h3>
@@ -484,7 +532,7 @@
               <h2>Your order</h2>
               <p class="order-panel-count"><span id="orderCount">0</span> <span id="orderCountLabel">selected</span></p>
               <ul class="order-panel-list" id="orderSummaryList"><li class="order-empty">No dishes selected yet.</li></ul>
-              <p class="micro">Minimum order: 1 litre for rice, soups and mains, or 1 piece for items counted in pieces. Total price is confirmed by the kitchen before payment.</p>
+              <p class="micro">Minimums apply per dish: 1 litre, 1 piece, 10 pieces or 1 tray, or 1 cake. Total price is confirmed by the kitchen before payment.</p>
               <button class="btn btn--solid btn--full" type="button" id="reviewOrderPanel" disabled>Review &amp; send</button>
             </div>
           </aside>
@@ -501,7 +549,7 @@
               <h2>Review your order</h2>
               <ul class="review-items" id="reviewItems"></ul>
               <p class="order-total"><span id="reviewCount">0</span> <span id="reviewCountLabel">selected</span></p>
-              <p class="micro">Minimum order: 1 litre for rice, soups and mains, or 1 piece for items counted in pieces. Total price is confirmed by the kitchen before payment.</p>
+              <p class="micro">Minimums apply per dish: 1 litre, 1 piece, 10 pieces or 1 tray, or 1 cake. Total price is confirmed by the kitchen before payment.</p>
             </div>
 
             <div class="review-details">
