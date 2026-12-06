@@ -396,6 +396,13 @@ h1 em{font-style:italic;color:var(--wine);font-variation-settings:"SOFT" 100,"WO
 .order-head h1{color:#FDF7EC;font-size:clamp(2rem,3.6vw,3rem);margin:0 0 .8rem;position:relative}
 .order-head>p{position:relative;max-width:46rem;font-size:.96rem;color:#E2CBB0;margin:0 0 .4rem}
 .order-head .eyebrow{position:relative}
+.order-head .order-bulk{
+  margin:.9rem 0 0;max-width:46rem;position:relative;padding:.7rem .95rem;
+  border-left:3px solid var(--gold-lt);background:rgba(255,255,255,.07);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:.92rem;line-height:1.5;color:#FDF7EC;
+}
+.order-head .order-bulk strong{font-weight:600;color:#FDF7EC}
 .order-head-contact{margin-top:1rem !important;font-size:.9rem;color:rgba(226,203,176,.85)}
 .order-head-contact a{color:#FDF7EC;font-weight:600;border-bottom:1px solid rgba(227,186,110,.55);white-space:nowrap}
 
