@@ -51,16 +51,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
 
 .wrap{width:min(100% - 2.5rem,var(--wrap));margin-inline:auto}
-.announce{background:var(--gold);color:#2A120C;border-bottom:1px solid rgba(64,13,9,.25)}
-.announce-inner{
-  display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;
-  gap:.1rem .5rem;padding-block:.72rem;text-align:center;
-}
-.announce strong{
-  font-weight:700;text-transform:uppercase;letter-spacing:.09em;
-  font-size:.88rem;color:var(--wine-deep);
-}
-.announce span{font-weight:600;font-size:.92rem;line-height:1.4;color:#2A120C}
 .skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--burgundy);color:#fff;padding:.7rem 1.1rem;border-radius:0 0 8px 0}
 .skip:focus{left:0}
 
@@ -968,7 +958,7 @@ address{font-style:normal;font-size:1rem;color:#4A382F;line-height:1.55;margin-b
   @page{margin:14mm}
   html{scroll-padding-top:0}
   body{background:#fff;color:#000;font-size:12pt}
-  .site-head,.site-foot,.fab,.skip,.announce,.receipt-actions,.noscript-note{display:none!important}
+  .site-head,.site-foot,.fab,.skip,.receipt-actions,.noscript-note{display:none!important}
   .receipt-page{padding:0}
   .wrap{width:100%}
   .receipt-card{
