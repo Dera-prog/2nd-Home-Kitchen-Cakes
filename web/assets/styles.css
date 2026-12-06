@@ -403,6 +403,13 @@ h1 em{font-style:italic;color:var(--wine);font-variation-settings:"SOFT" 100,"WO
   font-size:.92rem;line-height:1.5;color:#FDF7EC;
 }
 .order-head .order-bulk strong{font-weight:600;color:#FDF7EC}
+.policy-note{
+  margin:0 0 clamp(1.2rem,2.5vw,1.8rem);max-width:60rem;padding:.75rem 1rem;
+  border-left:3px solid var(--gold);background:rgba(192,139,46,.09);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:.92rem;line-height:1.5;color:#4A382F;
+}
+.policy-note strong{font-weight:600;color:var(--burgundy)}
 .order-head-contact{margin-top:1rem !important;font-size:.9rem;color:rgba(226,203,176,.85)}
 .order-head-contact a{color:#FDF7EC;font-weight:600;border-bottom:1px solid rgba(227,186,110,.55);white-space:nowrap}
 
