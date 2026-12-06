@@ -217,6 +217,7 @@ h1 em{font-style:italic;color:var(--wine);font-variation-settings:"SOFT" 100,"WO
 }
 .service-contact-copy{margin:0;font-size:.9rem;line-height:1.55;color:var(--muted);max-width:52ch}
 .service-contact-actions{display:flex;flex-wrap:wrap;gap:.6rem;flex:none}
+.capacity-grid > .service-contact{grid-column:1/-1;margin-top:.4rem}
 
 /* ============ Menu ============ */
 .menu-grid{display:grid;grid-template-columns:1.55fr .7fr;gap:clamp(2rem,4vw,3.5rem);align-items:start}
