@@ -632,6 +632,20 @@ address{font-style:normal;font-size:1rem;color:#4A382F;line-height:1.55;margin-b
   font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--wine);
   border:1px solid rgba(192,139,46,.45);border-radius:999px;padding:.42rem .9rem;background:rgba(255,252,246,.65);
 }
+.bulk-note{
+  position:relative;display:flex;align-items:flex-start;gap:.7rem;
+  margin:1.5rem 0 0;padding:.85rem 1.1rem;max-width:38rem;
+  border:1px solid rgba(192,139,46,.5);border-left:4px solid var(--gold);
+  border-radius:10px;background:rgba(255,252,246,.85);
+  font-size:.95rem;line-height:1.45;color:#4A382F;
+}
+.bulk-note::before{content:"✦";flex:none;color:var(--gold);font-size:1rem;line-height:1.4}
+.bulk-note strong{color:var(--wine);font-weight:700;letter-spacing:.02em}
+.bulk-note--dark{
+  border-color:rgba(227,186,110,.45);border-left-color:var(--gold-lt);
+  background:rgba(227,186,110,.1);color:#F1E3CC;
+}
+.bulk-note--dark::before,.bulk-note--dark strong{color:var(--gold-lt)}
 
 /* Service detail rows */
 .svc-rows{display:grid;gap:1.05rem}
