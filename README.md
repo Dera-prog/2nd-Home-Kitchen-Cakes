@@ -50,7 +50,7 @@ The header button on every page except the planner reads **"Order now"** and ope
 | Summary | Live list of selected dishes and total item count; price is confirmed by the kitchen before payment |
 | Notes | Free-text dietary needs or instructions |
 
-Each order gets a client-side reference (`2HK-YYMMDD-XXXX`) written into the message subject and body, so the kitchen can quote against it. The WhatsApp message is deliberately short — `New order <ref>, <name>, <count> items. Tap to open the receipt:` followed by a link to `receipt.html` with the full order encoded in the URL hash. Nothing is stored and no payment is taken on the site; the visitor presses send inside WhatsApp or their email client.
+Each order gets a client-side reference (`2HK-YYMMDD-XXXX`) written into the message subject and body, so the kitchen can quote against it. The WhatsApp message is the full written order — customer contact, delivery details, every dish with its quantity, any custom requests, the total and notes — so the kitchen never has to open a link to see what to cook. Email uses the same text. After sending, the page offers an "Open printable receipt" link to `receipt.html`, which rebuilds the order from the URL hash. Nothing is stored and no payment is taken on the site; the visitor presses send inside WhatsApp or their email client.
 
 The **"Plan your menu"** button on the planner itself stays on **`quote.html`**, where the visitor builds a detailed catering brief and sends it via WhatsApp or email:
 
@@ -210,10 +210,10 @@ A live summary (`#orderSummaryList`, `#orderCount`) updates on every change. On 
 
 1. Validates name, phone, address, optional email and at least one selected dish.
 2. Generates an order reference, `2HK-` + date (YYMMDD) + four random characters.
-3. Encodes the whole order as compact JSON — keys `n` reference, `c` name, `p` phone, `e` email, `a` address, `d` date, `t` time, `o` notes, `i` `[dish, qty]` pairs — into base64url and appends it to `receipt.html` as the URL hash.
-4. **Send order on WhatsApp** opens `https://wa.me/<PHONE>?text=<short summary + receipt link>`; **Send order by email** opens a `mailto:` with subject `Order <ref> — 2nd Home Kitchen & Cakes` and the full written order.
+3. Encodes the whole order as compact JSON — keys `n` reference, `c` name, `p` phone, `e` email, `a` address, `d` date, `t` time, `o` notes, `i` `[dish, qty]` pairs, `x` custom requests — into base64url for the on-page printable receipt link.
+4. **Send order on WhatsApp** opens `https://wa.me/<PHONE>?text=<full written order>`; **Send order by email** opens a `mailto:` with subject `Order <ref> — 2nd Home Kitchen & Cakes` and the same full order.
 
-`receipt.html` never posts anywhere: it decodes the hash locally, shows the receipt card and a plain 404-style message if the link is incomplete. It is marked `noindex`. The receipt link is built from the page the order was placed on, so it stays on whichever host the customer used.
+`receipt.html` never posts anywhere: it decodes the hash locally, shows the receipt card and a plain 404-style message if the link is incomplete. It is marked `noindex`. The link is built from the page the order was placed on, so it stays on whichever host the customer used.
 
 The price is deliberately left out: the kitchen confirms the total and payment in the conversation. The order logic is an IIFE in `web/assets/app.js` placed **before** the quote block, because the quote block ends with `if (!form) return;`. To add a dish, copy one `.order-item` block inside the right fieldset and give the checkbox a unique `value`.
 

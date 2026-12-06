@@ -147,6 +147,8 @@ const SUPABASE = {
     const stepMenu = document.getElementById("orderStepMenu");
     const stepReview = document.getElementById("orderStepReview");
     const statusEl = document.getElementById("orderStatus");
+    const receiptRow = document.getElementById("receiptRow");
+    const receiptLink = document.getElementById("receiptLink");
     const fields = {
       name: document.getElementById("oName"),
       phone: document.getElementById("oPhone"),
@@ -505,7 +507,7 @@ const SUPABASE = {
 
     const detailedText = (order) => {
       const lines = [
-        "New order — 2nd Home Kitchen & Cakes",
+        "New order from " + order.name + " — 2nd Home Kitchen & Cakes",
         "Order ref: " + order.ref,
         "",
         "Name: " + order.name,
@@ -530,21 +532,16 @@ const SUPABASE = {
     const send = (channel) => {
       if (!validate()) return;
       const order = buildOrder();
+      receiptLink.href = receiptUrl(order);
+      receiptRow.hidden = false;
       if (channel === "whatsapp") {
-        const customBlock = order.customs.length
-          ? "\n\nCUSTOM REQUESTS\n" +
-            order.customs.map((it) => "• " + it.qty + " × " + it.name).join("\n")
-          : "";
-        const text =
-          "New order " + order.ref + ", " + order.name + ", " + order.count +
-          " items. Tap to open the receipt:\n" + receiptUrl(order) + customBlock;
         window.open(
-          "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(text),
+          "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(detailedText(order)),
           "_blank",
           "noopener"
         );
         statusEl.textContent =
-          "Order " + order.ref + " is ready — WhatsApp should open with the receipt link. Please press send.";
+          "Order " + order.ref + " is ready — WhatsApp should open with the full order. Please press send.";
       } else {
         const text = detailedText(order);
         window.location.href =
