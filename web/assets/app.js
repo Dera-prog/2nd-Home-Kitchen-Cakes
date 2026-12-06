@@ -198,7 +198,7 @@ const SUPABASE = {
       const parts = [];
       if (t.litres) parts.push(t.litres + (t.litres === 1 ? " litre" : " litres"));
       if (t.pieces) parts.push(t.pieces + (t.pieces === 1 ? " piece" : " pieces"));
-      return parts.length ? parts.join(" + ") : "0 litres";
+      return parts.length ? parts.join(" + ") : "0";
     };
 
     const shortUnit = (it) =>
@@ -208,7 +208,7 @@ const SUPABASE = {
       const parts = [];
       if (t.litres) parts.push(t.litres + " L");
       if (t.pieces) parts.push(t.pieces + (t.pieces === 1 ? " pc" : " pcs"));
-      return parts.length ? parts.join(" + ") : "0 L";
+      return parts.length ? parts.join(" + ") : "0";
     };
 
     const longUnit = (it) => {
@@ -375,6 +375,7 @@ const SUPABASE = {
               ? "Remove " + card.dataset.name + " from your order"
               : "Remove one " + (unit === "pieces" ? "piece" : "litre") + " of " + card.dataset.name
           );
+          stepper.querySelector('[data-step="1"]').disabled = qty >= MAX_QTY;
         }
       });
 
