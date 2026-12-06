@@ -416,6 +416,14 @@ h1 em{font-style:italic;color:var(--wine);font-variation-settings:"SOFT" 100,"WO
 .order-chip[aria-current="true"]{background:var(--burgundy);border-color:var(--burgundy);color:#FDF7EC}
 .order-min{margin:-.25rem 0 1rem;color:var(--wine)}
 .order-min strong{color:var(--burgundy);font-weight:700}
+.order-inline-review{display:none}
+@media (max-width:900px){
+  .order-inline-review{
+    display:block;margin:1.5rem 0 .5rem;padding:1.15rem;
+    border:1px solid rgba(192,139,46,.45);border-radius:var(--r-lg);background:var(--cream-2);
+  }
+  .order-inline-review p{margin:0 0 .9rem;font-size:.88rem;line-height:1.5;color:var(--muted)}
+}
 
 .menu-section{scroll-margin-top:60px;margin:0 0 1.9rem}
 .menu-section h2{

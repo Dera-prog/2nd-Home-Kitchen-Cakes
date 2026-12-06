@@ -253,7 +253,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Pounded yam">
+                <article class="dish-card" data-name="Pounded yam" data-unit="pieces">
                   <h3 class="dish-name">Pounded yam</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add pounded yam">Add</button>
@@ -264,7 +264,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Amala">
+                <article class="dish-card" data-name="Amala" data-unit="pieces">
                   <h3 class="dish-name">Amala</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add amala">Add</button>
@@ -275,7 +275,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Eba">
+                <article class="dish-card" data-name="Eba" data-unit="pieces">
                   <h3 class="dish-name">Eba</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add eba">Add</button>
@@ -286,7 +286,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Semovita">
+                <article class="dish-card" data-name="Semovita" data-unit="pieces">
                   <h3 class="dish-name">Semovita</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add semovita">Add</button>
@@ -468,15 +468,20 @@
             </section>
 
             <p class="micro order-frozen">Weekly and monthly frozen meal packs are arranged separately — <a href="frozen-meals.html">see frozen meals</a>.</p>
+
+            <div class="order-inline-review">
+              <p>Happy with your order? Continue to add your delivery details and send it to the kitchen.</p>
+              <button class="btn btn--solid btn--full" type="button" id="reviewOrderInline" disabled>Review &amp; send</button>
+            </div>
           </div>
 
           <aside class="order-panel" aria-label="Order summary">
             <div class="order-panel-inner">
               <h2>Your order</h2>
-              <p class="order-panel-count"><span id="orderCount">0</span> <span id="orderCountLabel">litres selected</span></p>
+              <p class="order-panel-count"><span id="orderCount">0</span> <span id="orderCountLabel">selected</span></p>
               <ul class="order-panel-list" id="orderSummaryList"><li class="order-empty">No dishes selected yet.</li></ul>
               <p class="micro">Minimum order: 1 litre. Total price is confirmed by the kitchen before payment.</p>
-              <button class="btn btn--solid btn--full" type="button" id="reviewOrderPanel" disabled>Review order</button>
+              <button class="btn btn--solid btn--full" type="button" id="reviewOrderPanel" disabled>Review &amp; send</button>
             </div>
           </aside>
         </div>
@@ -491,7 +496,7 @@
               <p class="eyebrow"><span class="rule"></span> Step 2 of 2</p>
               <h2>Review your order</h2>
               <ul class="review-items" id="reviewItems"></ul>
-              <p class="order-total"><span id="reviewCount">0</span> <span id="reviewCountLabel">litres selected</span></p>
+              <p class="order-total"><span id="reviewCount">0</span> <span id="reviewCountLabel">selected</span></p>
               <p class="micro">Minimum order: 1 litre. Total price is confirmed by the kitchen before payment.</p>
             </div>
 
@@ -549,8 +554,8 @@
     </form>
 
     <div class="order-bar" id="orderBar">
-      <p class="order-bar-count"><span id="barCount">0</span> <span id="barLabel">litres selected</span></p>
-      <button class="btn btn--solid" type="button" id="reviewOrderBar" disabled>Review order</button>
+      <p class="order-bar-count"><span id="barCount">0</span> <span id="barLabel">selected</span></p>
+      <button class="btn btn--solid" type="button" id="reviewOrderBar" disabled>Review &amp; send</button>
     </div>
   </div>
 </section>

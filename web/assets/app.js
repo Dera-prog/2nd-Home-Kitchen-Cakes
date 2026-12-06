@@ -132,8 +132,8 @@ const SUPABASE = {
         d: order.date,
         t: order.time,
         o: order.notes,
-        i: order.items.map((it) => [it.name, it.qty]),
-        x: (order.customs || []).map((it) => [it.name, it.qty]),
+        i: order.items.map((it) => [it.name, it.qty, it.unit || "litres"]),
+        x: (order.customs || []).map((it) => [it.name, it.qty, "litres"]),
       })
     );
     return url.href;
@@ -183,6 +183,7 @@ const SUPABASE = {
     const reviewButtons = [
       document.getElementById("reviewOrderPanel"),
       document.getElementById("reviewOrderBar"),
+      document.getElementById("reviewOrderInline"),
     ].filter(Boolean);
 
     const customNameEl = document.getElementById("customName");
@@ -193,8 +194,31 @@ const SUPABASE = {
     const customAdd = document.getElementById("customAdd");
     const customListEl = document.getElementById("customList");
 
-    const setCountLabel = (el, total) => {
-      if (el) el.textContent = total === 1 ? "litre selected" : "litres selected";
+    const unitsText = (t) => {
+      const parts = [];
+      if (t.litres) parts.push(t.litres + (t.litres === 1 ? " litre" : " litres"));
+      if (t.pieces) parts.push(t.pieces + (t.pieces === 1 ? " piece" : " pieces"));
+      return parts.length ? parts.join(" + ") : "0 litres";
+    };
+
+    const shortUnit = (it) =>
+      it.qty + (it.unit === "pieces" ? (it.qty === 1 ? " pc" : " pcs") : " L");
+
+    const unitsTextShort = (t) => {
+      const parts = [];
+      if (t.litres) parts.push(t.litres + " L");
+      if (t.pieces) parts.push(t.pieces + (t.pieces === 1 ? " pc" : " pcs"));
+      return parts.length ? parts.join(" + ") : "0 L";
+    };
+
+    const longUnit = (it) => {
+      if (it.unit !== "pieces") return it.qty + " L";
+      return it.qty + (it.qty === 1 ? " piece" : " pieces");
+    };
+
+    const setCounts = (countNode, labelNode, t) => {
+      if (countNode) countNode.textContent = unitsText(t);
+      if (labelNode) labelNode.textContent = "selected";
     };
 
     const prettyDate = (iso) => {
@@ -207,16 +231,32 @@ const SUPABASE = {
       });
     };
 
+    const unitOf = (card) => (card.dataset.unit === "pieces" ? "pieces" : "litres");
+
     const menuItems = () =>
       cards
         .filter((card) => selection.has(card.dataset.name))
-        .map((card) => ({ name: card.dataset.name, qty: selection.get(card.dataset.name) }));
+        .map((card) => ({
+          name: card.dataset.name,
+          qty: selection.get(card.dataset.name),
+          unit: unitOf(card),
+        }));
 
-    const customItems = () => customs.map((entry) => ({ name: entry.name, qty: entry.qty }));
+    const customItems = () =>
+      customs.map((entry) => ({ name: entry.name, qty: entry.qty, unit: "litres" }));
 
     const items = () => [...menuItems(), ...customItems()];
 
-    const totalItems = () => items().reduce((n, it) => n + it.qty, 0);
+    const totals = () => {
+      const chosen = items();
+      return {
+        units: chosen.reduce((n, it) => n + it.qty, 0),
+        litres: chosen.filter((it) => it.unit === "litres").reduce((n, it) => n + it.qty, 0),
+        pieces: chosen.filter((it) => it.unit === "pieces").reduce((n, it) => n + it.qty, 0),
+      };
+    };
+
+    const totalItems = () => totals().units;
 
     const setCustomQty = (qty) => {
       customQty = Math.max(1, Math.min(MAX_QTY, qty));
@@ -295,7 +335,7 @@ const SUPABASE = {
         const li = document.createElement("li");
         const qtyEl = document.createElement("span");
         qtyEl.className = "summary-qty";
-        qtyEl.textContent = it.qty + " L";
+        qtyEl.textContent = shortUnit(it);
         const nameEl = document.createElement("span");
         nameEl.textContent = it.name;
         li.append(qtyEl, document.createTextNode(" "), nameEl);
@@ -311,12 +351,14 @@ const SUPABASE = {
         const stepper = card.querySelector(".dish-stepper");
         stepper.hidden = qty === 0;
         if (qty > 0) {
-          card.querySelector(".step-count").textContent = qty + " L";
+          const unit = unitOf(card);
+          card.querySelector(".step-count").textContent =
+            qty + (unit === "pieces" ? (qty === 1 ? " pc" : " pcs") : " L");
           stepper.querySelector('[data-step="-1"]').setAttribute(
             "aria-label",
             qty === 1
               ? "Remove " + card.dataset.name + " from your order"
-              : "Remove one litre of " + card.dataset.name
+              : "Remove one " + (unit === "pieces" ? "piece" : "litre") + " of " + card.dataset.name
           );
         }
       });
@@ -324,20 +366,17 @@ const SUPABASE = {
       renderCustoms();
 
       const chosen = items();
-      const total = chosen.reduce((n, it) => n + it.qty, 0);
+      const t = totals();
 
       fillList(summaryListEl, chosen);
       fillList(reviewItemsEl, chosen);
 
-      countEl.textContent = total;
-      setCountLabel(countLabelEl, total);
-      barCountEl.textContent = total;
-      setCountLabel(barLabelEl, total);
-      reviewCountEl.textContent = total;
-      setCountLabel(reviewCountLabelEl, total);
+      setCounts(countEl, countLabelEl, t);
+      if (barCountEl) barCountEl.textContent = unitsTextShort(t);
+      setCounts(reviewCountEl, reviewCountLabelEl, t);
 
       reviewButtons.forEach((btn) => {
-        btn.disabled = total < MIN_LITRES;
+        btn.disabled = t.units < MIN_LITRES;
       });
     };
 
@@ -520,12 +559,20 @@ const SUPABASE = {
       if (order.date) lines.push("Date needed: " + prettyDate(order.date));
       if (order.time) lines.push("Preferred time: " + order.time);
       lines.push("", "Order:");
-      order.items.forEach((it) => lines.push("• " + it.qty + " L — " + it.name));
+      order.items.forEach((it) => lines.push("• " + longUnit(it) + " — " + it.name));
       if (order.customs.length) {
         lines.push("", "CUSTOM REQUESTS");
-        order.customs.forEach((it) => lines.push("• " + it.qty + " L — " + it.name));
+        order.customs.forEach((it) => lines.push("• " + longUnit(it) + " — " + it.name));
       }
-      lines.push("", "Total quantity: " + order.count + " litres");
+      const all = [...order.items, ...order.customs];
+      lines.push(
+        "",
+        "Total: " +
+          unitsText({
+            litres: all.filter((it) => it.unit !== "pieces").reduce((n, it) => n + it.qty, 0),
+            pieces: all.filter((it) => it.unit === "pieces").reduce((n, it) => n + it.qty, 0),
+          })
+      );
       if (order.notes) lines.push("", "Notes: " + order.notes);
       lines.push("", "Please confirm availability, total price and delivery.");
       return lines.join("\n");
@@ -642,14 +689,17 @@ const SUPABASE = {
     }
 
     const list = document.getElementById("receiptItems");
-    let total = 0;
-    menuRows.forEach(([name, qty]) => {
+    let litres = 0;
+    let pieces = 0;
+    menuRows.forEach(([name, qty, unit]) => {
       const qtyNum = Math.max(1, parseInt(qty, 10) || 1);
-      total += qtyNum;
+      const isPiece = unit === "pieces";
+      if (isPiece) pieces += qtyNum;
+      else litres += qtyNum;
       const li = document.createElement("li");
       const qtyEl = document.createElement("span");
       qtyEl.className = "receipt-qty";
-      qtyEl.textContent = qtyNum + " L";
+      qtyEl.textContent = qtyNum + (isPiece ? (qtyNum === 1 ? " pc" : " pcs") : " L");
       const nameEl = document.createElement("span");
       nameEl.textContent = String(name);
       li.append(qtyEl, nameEl);
@@ -661,7 +711,7 @@ const SUPABASE = {
       const customList = document.getElementById("receiptCustoms");
       customRows.forEach(([name, qty]) => {
         const qtyNum = Math.max(1, parseInt(qty, 10) || 1);
-        total += qtyNum;
+        litres += qtyNum;
         const li = document.createElement("li");
         const qtyEl = document.createElement("span");
         qtyEl.className = "receipt-qty";
@@ -674,7 +724,15 @@ const SUPABASE = {
       document.getElementById("receiptCustomsRow").hidden = false;
     }
 
-    setText("receiptCount", String(total));
+    setText(
+      "receiptCount",
+      [
+        litres ? litres + (litres === 1 ? " litre" : " litres") : "",
+        pieces ? pieces + (pieces === 1 ? " piece" : " pieces") : "",
+      ]
+        .filter(Boolean)
+        .join(" + ") || "0"
+    );
 
     if (order.o) {
       setText("receiptNotes", order.o);
