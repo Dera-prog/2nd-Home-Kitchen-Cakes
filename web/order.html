@@ -77,7 +77,7 @@
       <p class="eyebrow eyebrow--light"><span class="rule"></span> Order online</p>
       <h1>Place your order.</h1>
       <p>Tap the dishes you want, set the quantities, then review your order before sending it to our kitchen on WhatsApp. We confirm availability, total price and delivery time before any payment.</p>
-      <div class="bulk-note bulk-note--dark"><strong>Bulk orders only</strong> — orders are accepted in larger quantities. Quantities are in litres, from 1 litre and above.</div>
+      <div class="bulk-note bulk-note--dark"><strong>Bulk orders only</strong> — orders are accepted in larger quantities. Quantities are in litres for rice, soups and mains, and in pieces for swallow, small chops, pastries and cakes.</div>
       <p class="order-head-contact">Prefer to talk it through? <a href="tel:+2348025239338">+234 802 523 9338</a></p>
     </header>
 
@@ -93,7 +93,7 @@
               <a class="order-chip" href="#sec-small-chops" aria-current="false">Small chops</a>
               <a class="order-chip" href="#sec-cakes" aria-current="false">Cakes</a>
             </nav>
-            <p class="order-min micro">Minimum order: <strong>1 litre</strong>. Quantities are set in litres.</p>
+            <p class="order-min micro">Minimum order: <strong>1 litre</strong> for rice, soups and mains, or 1 piece for swallow, small chops, pastries and cakes.</p>
 
             <section class="menu-section" id="sec-breakfast">
               <h2>Breakfast</h2>
@@ -342,7 +342,7 @@
             <section class="menu-section" id="sec-small-chops">
               <h2>Small chops &amp; pastries</h2>
               <div class="dish-grid">
-                <article class="dish-card" data-name="Small chops box (puff-puff, spring rolls, samosas, peppered chicken and grilled fish)">
+                <article class="dish-card" data-name="Small chops box (puff-puff, spring rolls, samosas, peppered chicken and grilled fish)" data-unit="pieces">
                   <h3 class="dish-name">Small chops box — puff-puff, spring rolls, samosas, peppered chicken and grilled fish</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add small chops box">Add</button>
@@ -353,7 +353,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Party platter (puff-puff, spring rolls, fries and peppered chicken)">
+                <article class="dish-card" data-name="Party platter (puff-puff, spring rolls, fries and peppered chicken)" data-unit="pieces">
                   <h3 class="dish-name">Party platter — puff-puff, spring rolls, fries and peppered chicken</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add party platter">Add</button>
@@ -364,7 +364,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Puff-puff">
+                <article class="dish-card" data-name="Puff-puff" data-unit="pieces">
                   <h3 class="dish-name">Puff-puff</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add puff-puff">Add</button>
@@ -375,7 +375,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Spring rolls">
+                <article class="dish-card" data-name="Spring rolls" data-unit="pieces">
                   <h3 class="dish-name">Spring rolls</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add spring rolls">Add</button>
@@ -386,7 +386,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Samosas">
+                <article class="dish-card" data-name="Samosas" data-unit="pieces">
                   <h3 class="dish-name">Samosas</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add samosas">Add</button>
@@ -397,7 +397,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Meat pie">
+                <article class="dish-card" data-name="Meat pie" data-unit="pieces">
                   <h3 class="dish-name">Meat pie</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add meat pie">Add</button>
@@ -414,7 +414,7 @@
             <section class="menu-section" id="sec-cakes">
               <h2>Cakes &amp; desserts</h2>
               <div class="dish-grid">
-                <article class="dish-card" data-name="Celebration cake">
+                <article class="dish-card" data-name="Celebration cake" data-unit="pieces">
                   <h3 class="dish-name">Celebration cake — add size, flavour and message in the notes</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add celebration cake">Add</button>
@@ -425,7 +425,7 @@
                     </div>
                   </div>
                 </article>
-                <article class="dish-card" data-name="Pastries and desserts selection">
+                <article class="dish-card" data-name="Pastries and desserts selection" data-unit="pieces">
                   <h3 class="dish-name">Pastries and desserts selection</h3>
                   <div class="dish-actions">
                     <button class="dish-add" type="button" aria-label="Add pastries and desserts selection">Add</button>
@@ -480,7 +480,7 @@
               <h2>Your order</h2>
               <p class="order-panel-count"><span id="orderCount">0</span> <span id="orderCountLabel">selected</span></p>
               <ul class="order-panel-list" id="orderSummaryList"><li class="order-empty">No dishes selected yet.</li></ul>
-              <p class="micro">Minimum order: 1 litre. Total price is confirmed by the kitchen before payment.</p>
+              <p class="micro">Minimum order: 1 litre for rice, soups and mains, or 1 piece for items counted in pieces. Total price is confirmed by the kitchen before payment.</p>
               <button class="btn btn--solid btn--full" type="button" id="reviewOrderPanel" disabled>Review &amp; send</button>
             </div>
           </aside>
@@ -497,7 +497,7 @@
               <h2>Review your order</h2>
               <ul class="review-items" id="reviewItems"></ul>
               <p class="order-total"><span id="reviewCount">0</span> <span id="reviewCountLabel">selected</span></p>
-              <p class="micro">Minimum order: 1 litre. Total price is confirmed by the kitchen before payment.</p>
+              <p class="micro">Minimum order: 1 litre for rice, soups and mains, or 1 piece for items counted in pieces. Total price is confirmed by the kitchen before payment.</p>
             </div>
 
             <div class="review-details">

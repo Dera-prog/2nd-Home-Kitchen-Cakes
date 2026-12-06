@@ -45,12 +45,12 @@ The header button on every page except the planner reads **"Order now"** and ope
 
 | Section | Content |
 | --- | --- |
-| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts; each with a −/+ stepper in litres (1–99). The minimum order is 1 litre |
+| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts; each with a −/+ stepper (1–99) in litres for rice, soups and mains, and in pieces for swallow, small chops, pastries and cakes. The minimum order is 1 litre, or 1 piece for items counted in pieces |
 | Delivery | Organisation or name, phone, email, address (required), date needed, preferred time |
-| Summary | Live list of selected dishes and total litres; price is confirmed by the kitchen before payment |
+| Summary | Live list of selected dishes and a mixed total such as "1 litre + 3 pieces"; price is confirmed by the kitchen before payment |
 | Notes | Free-text dietary needs or instructions |
 
-Each order gets a client-side reference (`2HK-YYMMDD-XXXX`) written into the message subject and body, so the kitchen can quote against it. The WhatsApp message is the full written order — customer contact, delivery details, every dish with its quantity in litres, any custom requests, the total litres and notes — so the kitchen never has to open a link to see what to cook. Email uses the same text. After sending, the page offers an "Open printable receipt" link to `receipt.html`, which rebuilds the order from the URL hash. Nothing is stored and no payment is taken on the site; the visitor presses send inside WhatsApp or their email client.
+Each order gets a client-side reference (`2HK-YYMMDD-XXXX`) written into the message subject and body, so the kitchen can quote against it. The WhatsApp message is the full written order — customer contact, delivery details, every dish with its quantity and unit, any custom requests, the mixed total and notes — so the kitchen never has to open a link to see what to cook. Email uses the same text. After sending, the page offers an "Open printable receipt" link to `receipt.html`, which rebuilds the order from the URL hash. Nothing is stored and no payment is taken on the site; the visitor presses send inside WhatsApp or their email client.
 
 The **"Plan your menu"** button on the planner itself stays on **`quote.html`**, where the visitor builds a detailed catering brief and sends it via WhatsApp or email:
 
