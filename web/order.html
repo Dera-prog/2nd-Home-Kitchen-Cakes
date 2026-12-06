@@ -414,14 +414,18 @@
             <section class="menu-section" id="sec-cakes">
               <h2>Cakes &amp; desserts</h2>
               <div class="dish-grid">
-                <article class="dish-card" data-name="Celebration cake" data-unit="pieces">
-                  <h3 class="dish-name">Celebration cake — add size, flavour and message in the notes</h3>
+                <article class="dish-card dish-card--sized" data-name="Celebration cake" data-unit="pieces">
+                  <h3 class="dish-name">Celebration cake — choose a size (S, M or L); add flavour and message in the notes</h3>
                   <div class="dish-actions">
-                    <button class="dish-add" type="button" aria-label="Add celebration cake">Add</button>
+                    <div class="size-picker" role="group" aria-label="Celebration cake size">
+                      <button class="size-btn" type="button" data-size="S" aria-pressed="false" aria-label="Celebration cake, size S">S</button>
+                      <button class="size-btn" type="button" data-size="M" aria-pressed="false" aria-label="Celebration cake, size M">M</button>
+                      <button class="size-btn" type="button" data-size="L" aria-pressed="false" aria-label="Celebration cake, size L">L</button>
+                    </div>
                     <div class="dish-stepper" hidden>
                       <button class="step-btn" type="button" data-step="-1" aria-label="Remove celebration cake">−</button>
-                      <span class="step-count">1</span>
-                      <button class="step-btn" type="button" data-step="1" aria-label="Add one celebration cake">+</button>
+                      <span class="step-count">1 pc</span>
+                      <button class="step-btn" type="button" data-step="1" aria-label="Add another celebration cake">+</button>
                     </div>
                   </div>
                 </article>

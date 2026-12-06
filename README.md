@@ -45,7 +45,7 @@ The header button on every page except the planner reads **"Order now"** and ope
 
 | Section | Content |
 | --- | --- |
-| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts; each with a −/+ stepper (1–99) in litres for rice, soups and mains, and in pieces for swallow, small chops, pastries and cakes. The minimum order is 1 litre, or 1 piece for items counted in pieces |
+| Dishes | Tappable dish cards across breakfast, rice and mains, soups and swallow, dinner, small chops and pastries, cakes and desserts; each with a −/+ stepper (1–99) in litres for rice, soups and mains, and in pieces for swallow, small chops, pastries and cakes; the celebration cake is chosen in sizes S, M and L. The minimum order is 1 litre, or 1 piece for items counted in pieces |
 | Delivery | Organisation or name, phone, email, address (required), date needed, preferred time |
 | Summary | Live list of selected dishes and a mixed total such as "1 litre + 3 pieces"; price is confirmed by the kitchen before payment |
 | Notes | Free-text dietary needs or instructions |

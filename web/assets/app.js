@@ -233,11 +233,19 @@ const SUPABASE = {
 
     const unitOf = (card) => (card.dataset.unit === "pieces" ? "pieces" : "litres");
 
+    const sizes = new Map();
+    const sized = (card) => Boolean(card.querySelector(".size-picker"));
+
+    const itemName = (card) =>
+      sized(card)
+        ? card.dataset.name + " (size " + (sizes.get(card.dataset.name) || "M") + ")"
+        : card.dataset.name;
+
     const menuItems = () =>
       cards
         .filter((card) => selection.has(card.dataset.name))
         .map((card) => ({
-          name: card.dataset.name,
+          name: itemName(card),
           qty: selection.get(card.dataset.name),
           unit: unitOf(card),
         }));
@@ -347,7 +355,14 @@ const SUPABASE = {
       cards.forEach((card) => {
         const qty = selection.get(card.dataset.name) || 0;
         card.classList.toggle("is-selected", qty > 0);
-        card.querySelector(".dish-add").hidden = qty > 0;
+        const addBtn = card.querySelector(".dish-add");
+        if (addBtn) addBtn.hidden = qty > 0;
+        if (sized(card)) {
+          const chosenSize = qty > 0 ? sizes.get(card.dataset.name) || "M" : "";
+          card.querySelectorAll(".size-btn").forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(btn.dataset.size === chosenSize));
+          });
+        }
         const stepper = card.querySelector(".dish-stepper");
         stepper.hidden = qty === 0;
         if (qty > 0) {
@@ -401,6 +416,14 @@ const SUPABASE = {
         setQty(name, (selection.get(name) || 0) + Number(stepBtn.dataset.step));
         return;
       }
+      const sizeBtn = event.target.closest(".size-btn");
+      if (sizeBtn) {
+        sizes.set(name, sizeBtn.dataset.size);
+        if (!selection.has(name)) selection.set(name, 1);
+        render();
+        return;
+      }
+      if (sized(card)) return;
       if (event.target.closest(".dish-add") || !selection.has(name)) addDish(card);
     });
 

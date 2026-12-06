@@ -453,6 +453,17 @@ h1 em{font-style:italic;color:var(--wine);font-variation-settings:"SOFT" 100,"WO
 .dish-stepper{display:inline-flex;align-items:center;gap:.05rem;border:1px solid rgba(86,20,15,.16);border-radius:999px;background:#fff;padding:.12rem}
 .dish-stepper[hidden]{display:none}
 .dish-add[hidden]{display:none}
+.dish-card--sized{grid-template-columns:minmax(0,1fr);align-items:start;row-gap:.6rem}
+.dish-card--sized .dish-actions{flex-wrap:wrap;justify-content:flex-start;row-gap:.35rem}
+.size-picker{display:inline-flex;gap:.3rem}
+.size-btn{
+  width:44px;height:44px;border-radius:999px;border:1px solid rgba(86,20,15,.28);
+  background:transparent;color:var(--burgundy);font-family:var(--font-body);
+  font-size:.85rem;font-weight:600;cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.size-btn:hover{background:rgba(86,20,15,.07)}
+.size-btn[aria-pressed="true"]{background:var(--burgundy);border-color:var(--burgundy);color:#FDF7EC}
 .step-btn{
   width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--burgundy);
   font-family:var(--font-body);font-size:1.25rem;line-height:1;cursor:pointer;
